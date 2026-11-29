@@ -341,3 +341,84 @@ export async function changeSchedule(sessionToken: string, change: ScheduleChang
   }
   return readJsonOrThrow<{ success: true; commitUrl?: string; summary: string } & ScheduleOverview>(response);
 }
+
+// ---------------------------------------------------------------------------
+// Uploads (schedule, scorecard and stats JSON files, one commit per publish)
+// ---------------------------------------------------------------------------
+
+export type UploadKind = 'schedule' | 'scorecard' | 'stats';
+
+/** What one uploaded file will do, as the backend worked it out. */
+export interface UploadItem {
+  /** Position in the request's `files`. */
+  index: number;
+  fileName: string;
+  kind: UploadKind | null;
+  /** e.g. "Scorecard", "Bowling stats". */
+  label: string;
+  /** The site path it's saved as, e.g. public/score_cards/…__MATCH-9__2026-11-28.json. */
+  savedAs: string | null;
+  description: string;
+  details: string[];
+  warnings: string[];
+  error: string | null;
+  /** Scorecards: the fixture it's matched to, or null when it isn't in the schedule. */
+  fixtureKey?: string | null;
+  unchanged?: boolean;
+}
+
+export interface UploadFixture {
+  key: string;
+  date: string;
+  time: string;
+  opponent: string;
+  format: string;
+}
+
+export interface UploadCheck {
+  items: UploadItem[];
+  fixtures: UploadFixture[];
+  /** True when every file is fine and there is something to publish. */
+  ready: boolean;
+  summary: string[];
+}
+
+export interface UploadRequest {
+  action: 'check' | 'publish';
+  season: string;
+  newSeason: boolean;
+  files: { name: string; content: unknown }[];
+  /** File index -> fixture key, or "none" for a scorecard that isn't in the schedule. */
+  fixtures: Record<string, string>;
+}
+
+export type UploadResult = UploadCheck & { commitUrl?: string; notifications?: 'scheduled' | 'not-scheduled'; message?: string };
+
+export async function fetchUploadSeasons(sessionToken: string): Promise<string[]> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/admin/uploads`, { headers: { authorization: `Bearer ${sessionToken}` } });
+  } catch {
+    throw unreachableError();
+  }
+  return (await readJsonOrThrow<{ success: true; seasons: string[] }>(response)).seasons;
+}
+
+/** Checks or publishes a batch. A publish refused because of a problem file (409) comes back as a check result with `message`. */
+export async function uploadMatchData(sessionToken: string, request: UploadRequest): Promise<UploadResult> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/admin/uploads`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${sessionToken}` },
+      body: JSON.stringify(request),
+    });
+  } catch {
+    throw unreachableError();
+  }
+  if (response.status === 409) {
+    const body = (await response.json()) as UploadResult;
+    return { ...body, ready: false };
+  }
+  return readJsonOrThrow<{ success: true } & UploadResult>(response);
+}

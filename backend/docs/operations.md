@@ -264,6 +264,56 @@ aws dynamodb scan --table-name <ScheduledActionsTable> --region ap-southeast-1 \
   --expression-attribute-values '{":m":{"S":"MANUAL"}}'
 ```
 
+## Uploading schedules, scorecards and stats from the admin panel
+
+The admin panel's **Uploads** tab (captain, vice-captain and site owner) takes
+JSON files - typically exported by the CricClubs Results Reader extension - for
+one season, existing or new, and publishes them as **one commit**, so the site
+deploys once per batch. It uses the `admin-uploads` Lambda, the same GitHub
+token and the same branch (`PlayerOfTheWeekPublishBranch`):
+
+- `GET /admin/uploads` lists the seasons (any folder under `public/players`,
+  `season_results`, `score_cards`, `season_statistics`, or a schedule file).
+- `POST /admin/uploads` with `{ action: "check" | "publish", season, newSeason,
+  files: [{ name, content }], fixtures }`. "check" only reports what each file
+  would do; "publish" re-checks and commits, and refuses (409) if any file has
+  a problem. Up to 20 files, 1 MB each.
+
+File names are ignored. `backend/src/uploads/matchData.ts` recognises each file
+from its contents and saves it under the name the site's build expects:
+
+| Contents | Saved as |
+|---|---|
+| `season` + `matches` | `public/upcoming_schedules/{SEASON}__SCHEDULE__{YEAR}.json` (season name inside the file set to `{SEASON}`, since availability match IDs are built from it) |
+| `match` + `innings` | `public/score_cards/{SEASON}/{SEASON}__MATCH-{N}__{date}.json`, plus that match's line in `season_results/{SEASON}/{SEASON}__RESULTS__{YEAR}.json` (created for a new season) |
+| `season.statisticsType` | `public/season_statistics/{SEASON}/{SEASON}__{BATTING,BOWLING,FIELDING}__{YEAR}.json` |
+
+- **Match number N:** the number that date already has (its scorecard file,
+  else its results line, e.g. an abandoned match), else one more than the
+  highest. Several scorecards are numbered in date order.
+- **Fixture:** a scorecard is matched to the schedule (the one in the same
+  upload if there is one) by date and opponent; the panel lets the captain pick
+  another fixture or "not in the schedule". The fixture gives the results line
+  its format and team order.
+- **Normalised:** `match.id` is set to the competition name, as in the existing
+  scorecards, and a missing `matchSummary` winner/margin becomes text, because
+  the scorecard popup upper-cases them.
+- **Warnings, not errors:** schedule changes that drop or move upcoming matches
+  or knockout matches, stats players not in the season's squad, a season with
+  no squad file, files identical to what's on the site.
+- A new season's name must be year, month, division (e.g.
+  `2027_JANUARY_SUPREME_DIVISION`). Its squad file (`public/players/...`) is
+  still added separately.
+
+Once the commit lands, the `notify-site-photos` Lambda (shared with Site
+photos, event `topic: "match-data"`) waits for the live site to include it and
+emails the captain, vice-captain and site owner "Match data is live" with the
+list of changes (or a warning if it isn't live after ~12 minutes).
+
+```bash
+aws logs tail /aws/lambda/ceylon-sharks-availability-admin-uploads --since 1h --region ap-southeast-1
+```
+
 ## Managing site photos from the admin panel
 
 The admin panel's **Site photos** tab (same people as Player of the Week)

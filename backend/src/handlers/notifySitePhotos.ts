@@ -1,12 +1,13 @@
 import { loadConfig, loadPublishConfig, type AvailabilityConfig } from '../config.js';
 import { createSesClient, sendEmail, type EmailContent } from '../email/sesClient.js';
-import { logoUrlFor, sitePhotosLiveEmail, sitePhotosNotLiveEmail } from '../email/templates.js';
+import { logoUrlFor, sitePhotosLiveEmail, sitePhotosNotLiveEmail, type PublishTopic } from '../email/templates.js';
 import { createGithubClient } from '../github/githubClient.js';
 import { getGithubToken } from '../github/githubToken.js';
 import { logger } from '../logger.js';
 import { publisherEmails } from './notifyPlayerOfTheWeek.js';
 
-// Invoked asynchronously by the site-photos publish once its commit lands.
+// Invoked asynchronously by the site-photos publish and the match-data upload
+// (admin Uploads tab) once their commit lands.
 // Waits until the live site was built from that commit (or a later one), then
 // emails the captain, vice-captain and site owner. The site writes the commit
 // it was built from to /build-info.json (src/pages/build-info.json.ts).
@@ -16,6 +17,8 @@ export interface NotifySitePhotosEvent {
   commitUrl: string;
   publishedBy: string;
   summary: string[];
+  /** Which tab published; changes the email's wording. Site photos when absent. */
+  topic?: PublishTopic;
 }
 
 export interface NotifySitePhotosDeps {
@@ -59,7 +62,7 @@ export async function notifySitePhotos(event: NotifySitePhotosEvent, deps: Notif
   const siteUrl = config.availabilityFrontendUrl.replace(/\/+$/, '');
   const timing = deps.timing ?? DEFAULT_TIMING;
   const admins = publisherEmails(config);
-  const params = { publishedBy: event.publishedBy, summary: event.summary, siteUrl: `${siteUrl}/`, commitUrl: event.commitUrl, logoUrl: logoUrlFor(siteUrl) };
+  const params = { publishedBy: event.publishedBy, summary: event.summary, siteUrl: `${siteUrl}/`, commitUrl: event.commitUrl, logoUrl: logoUrlFor(siteUrl), topic: event.topic };
 
   await deps.sleep(timing.firstCheckAfter);
   let live = false;
@@ -76,8 +79,9 @@ export async function notifySitePhotos(event: NotifySitePhotosEvent, deps: Notif
     const email = live ? sitePhotosLiveEmail(params) : sitePhotosNotLiveEmail(params);
     await deps.send({ from: config.sesFromEmail, to: admins, ...email });
   }
-  if (live) logger.info('site photos live', { commitSha: event.commitSha, result: 'live' });
-  else logger.warn('site photos not live in time', { commitSha: event.commitSha, result: 'not-live' });
+  const what = event.topic ?? 'site-photos';
+  if (live) logger.info(`${what} live`, { commitSha: event.commitSha, result: 'live' });
+  else logger.warn(`${what} not live in time`, { commitSha: event.commitSha, result: 'not-live' });
   return { live };
 }
 

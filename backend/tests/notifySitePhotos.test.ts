@@ -34,6 +34,16 @@ describe('notifySitePhotos', () => {
     expect(d.sent[0].html).toContain('https://ceylonsharks.com/');
   });
 
+  it('words the email for match data uploads', async () => {
+    const live = deps(['ours']);
+    await notifySitePhotos({ ...EVENT, topic: 'match-data', summary: ['Scorecard: Match 9 vs Cool Stars'] }, live);
+    expect(live.sent[0].subject).toBe('Match data is live');
+    expect(live.sent[0].text).toContain('uploaded match data');
+    const late = deps(['older']);
+    await notifySitePhotos({ ...EVENT, topic: 'match-data' }, late);
+    expect(late.sent[0].subject).toBe('Match data saved, but not live yet');
+  });
+
   it('sends a warning instead if the site never picks it up', async () => {
     const d = deps(['older']);
     expect(await notifySitePhotos(EVENT, d)).toEqual({ live: false });

@@ -440,7 +440,16 @@ export interface SitePhotosEmailParams {
   siteUrl: string;
   commitUrl: string;
   logoUrl: string;
+  /** What was published: site photos (default) or match data from the Uploads tab. */
+  topic?: PublishTopic;
 }
+
+export type PublishTopic = 'site-photos' | 'match-data';
+
+const TOPIC_WORDING: Record<PublishTopic, { did: string; live: string; notLive: string }> = {
+  'site-photos': { did: 'updated the site photos', live: 'Site photos are live', notLive: 'Site photos saved, but not live yet' },
+  'match-data': { did: 'uploaded match data (schedule, scorecards or stats)', live: 'Match data is live', notLive: 'Match data saved, but not live yet' },
+};
 
 function summaryList(summary: string[]): string {
   const items = summary.map((line) => `<li style="margin:0 0 6px;">${escapeHtml(line)}</li>`).join('');
@@ -448,10 +457,11 @@ function summaryList(summary: string[]): string {
 }
 
 export function sitePhotosLiveEmail(params: SitePhotosEmailParams): EmailBody {
-  const subject = 'Site photos are live';
-  const text = [`${params.publishedBy} updated the site photos. The changes are now live on the website.`, '', ...params.summary.map((line) => `- ${line}`), '', `Website: ${params.siteUrl}`, `Commit: ${params.commitUrl}`].join('\n');
+  const wording = TOPIC_WORDING[params.topic ?? 'site-photos'];
+  const subject = wording.live;
+  const text = [`${params.publishedBy} ${wording.did}. The changes are now live on the website.`, '', ...params.summary.map((line) => `- ${line}`), '', `Website: ${params.siteUrl}`, `Commit: ${params.commitUrl}`].join('\n');
   const body = `
-    <p style="margin:0 0 16px;"><strong>${escapeHtml(params.publishedBy)}</strong> updated the site photos. The changes are now live on the website.</p>
+    <p style="margin:0 0 16px;"><strong>${escapeHtml(params.publishedBy)}</strong> ${escapeHtml(wording.did)}. The changes are now live on the website.</p>
     ${summaryList(params.summary)}
     ${ctaButton(params.siteUrl, 'View the website')}
     <p style="margin:0;color:${COLOR_MUTED};font-size:13px;"><a href="${params.commitUrl}" style="color:${COLOR_MUTED};">See the commit on GitHub</a></p>
@@ -460,9 +470,10 @@ export function sitePhotosLiveEmail(params: SitePhotosEmailParams): EmailBody {
 }
 
 export function sitePhotosNotLiveEmail(params: SitePhotosEmailParams): EmailBody {
-  const subject = "Site photos saved, but not live yet";
+  const wording = TOPIC_WORDING[params.topic ?? 'site-photos'];
+  const subject = wording.notLive;
   const text = [
-    `${params.publishedBy} updated the site photos, but the website still hasn't picked up the change after several minutes.`,
+    `${params.publishedBy} ${wording.did}, but the website still hasn't picked up the change after several minutes.`,
     '',
     ...params.summary.map((line) => `- ${line}`),
     '',
@@ -470,7 +481,7 @@ export function sitePhotosNotLiveEmail(params: SitePhotosEmailParams): EmailBody
     `Commit: ${params.commitUrl}`,
   ].join('\n');
   const body = `
-    <p style="margin:0 0 16px;"><strong>${escapeHtml(params.publishedBy)}</strong> updated the site photos, but the website <strong style="color:${COLOR_AMBER};">still hasn't picked up the change</strong> after several minutes.</p>
+    <p style="margin:0 0 16px;"><strong>${escapeHtml(params.publishedBy)}</strong> ${escapeHtml(wording.did)}, but the website <strong style="color:${COLOR_AMBER};">still hasn't picked up the change</strong> after several minutes.</p>
     ${summaryList(params.summary)}
     <p style="margin:0 0 16px;">The site deploy may have failed. Check the <strong>Deploy Astro site to GitHub Pages</strong> run in the repository's Actions tab.</p>
     ${ctaButton(params.commitUrl, 'See the commit')}
