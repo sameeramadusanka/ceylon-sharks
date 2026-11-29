@@ -3,6 +3,7 @@ import { loadConfig } from '../config.js';
 import { logger } from '../logger.js';
 import { fetchUpcomingMatches, type Match } from '../providers/githubMatchProvider.js';
 import { calendarDaysUntil, localHour } from '../time.js';
+import { DAILY_RUN_HOUR } from '../dailyRun.js';
 import { determineDueActions } from '../dueActions.js';
 import {
   claimAction,
@@ -23,8 +24,7 @@ const ACTION_HANDLERS: Record<ActionType, (match: Match) => Promise<void>> = {
   CLOSURE: closeAndSendSummary,
 };
 
-/** The local hour (in TIME_ZONE) of the scheduled run that does the daily work. */
-export const DAILY_RUN_HOUR = 8;
+export { DAILY_RUN_HOUR };
 
 /**
  * What started this run:
