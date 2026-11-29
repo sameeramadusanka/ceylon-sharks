@@ -30,7 +30,7 @@ const playersBySeason = Object.fromEntries(
     })
     .filter((entry): entry is [string, string] => entry !== null),
 );
-const { bannerImages, groundImage, historyImages, playerImages } = await loadSiteImages();
+const { bannerImages, groundImage, historyImages, playerImages, sponsorImages } = await loadSiteImages();
 const seasonResultsDirectory = join(publicDirectory, 'season_results');
 const scoreCardsDirectory = join(publicDirectory, 'score_cards');
 const seasonFiles = filesIn(seasonResultsDirectory)
@@ -127,6 +127,6 @@ const openGraphImageUrl = new URL(publicAsset('/brand/Open-graph-image.png'), im
     <GoogleAnalytics />
   </head>
   <body>
-    <TeamDashboard client:load playersBySeason={playersBySeason} bannerImages={bannerImages} groundImage={groundImage} historyImages={historyImages} playerImages={playerImages} seasonFiles={seasonFiles} seasonStatistics={seasonStatistics} scoreCards={scoreCards} upcomingScheduleMatches={upcomingScheduleMatches} playerOfTheWeek={playerOfTheWeek} />
+    <TeamDashboard client:load playersBySeason={playersBySeason} bannerImages={bannerImages} groundImage={groundImage} historyImages={historyImages} playerImages={playerImages} seasonFiles={seasonFiles} seasonStatistics={seasonStatistics} scoreCards={scoreCards} upcomingScheduleMatches={upcomingScheduleMatches} playerOfTheWeek={playerOfTheWeek} sponsorImages={sponsorImages} />
   </body>
 </html>

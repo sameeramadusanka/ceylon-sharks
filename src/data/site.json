@@ -43,8 +43,13 @@
     "matches": { "label": "Match Centre", "titleBefore": "Every game", "titleEmphasis": "has a pulse." },
     "squad": { "label": "The Squad", "titleBefore": "People who", "titleEmphasis": "change games.", "description": "The full squad. Many different ways to shift the match. Meet the current heartbeat of {team}." },
     "history": { "label": "Our Story", "titleBefore": "Built from", "titleEmphasis": "the ground up.", "description": "Every club has a beginning. Ours started with one pitch, a handful of believers, and a stubborn idea about how cricket should feel. Few years later, the idea is still moving." },
-    "records": { "label": "Record Book", "titleBefore": "Leave a mark.", "titleEmphasis": "Make it count.", "description": "The moments that made us. The numbers we still chase." }
+    "records": { "label": "Record Book", "titleBefore": "Leave a mark.", "titleEmphasis": "Make it count.", "description": "The moments that made us. The numbers we still chase." },
+    "sponsors": { "label": "Our Sponsors", "titleBefore": "Backed by", "titleEmphasis": "the best.", "description": "The partners who stand behind {team}, on and off the field. Thank you for backing the club." }
   },
+  "sponsors": [
+    { "file": "craftit-ai.png", "name": "Craftit Ai", "url": "https://craftit.ai" },
+    { "file": "ventaz-ai.png", "name": "Ventaz AI", "url": "https://ventaz.ai" }
+  ],
   "playerOfTheWeek": {
     "versus": "vs",
     "batting": "Batting",
