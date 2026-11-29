@@ -60,7 +60,8 @@ type SeasonFile = { fileName: string; season: string; division: string; year: nu
 type SeasonStatisticsSource = { fileName: string; season: string; division: string; statisticsType: string; content: string };
 type ScoreCardSource = { fileName: string; season: string; division: string; matchNumber: number; date: string; content: string };
 type UpcomingScheduleMatch = { fileName: string; date: string; time: string; teamOne: string; teamTwo: string; ground: string; status: string; result: string | null };
-type DashboardProps = { playersBySeason: Record<string, string>; bannerImages: string[]; groundImage: string; historyImages: string[]; playerImages: Record<string, string>; seasonFiles: SeasonFile[]; seasonStatistics: SeasonStatisticsSource[]; scoreCards: ScoreCardSource[]; upcomingScheduleMatches?: UpcomingScheduleMatch[]; playerOfTheWeek?: PlayerOfTheWeekEntry[] };
+type DashboardProps = { playersBySeason: Record<string, string>; bannerImages: string[]; groundImage: string; historyImages: string[]; playerImages: Record<string, string>; seasonFiles: SeasonFile[]; seasonStatistics: SeasonStatisticsSource[]; scoreCards: ScoreCardSource[]; upcomingScheduleMatches?: UpcomingScheduleMatch[]; playerOfTheWeek?: PlayerOfTheWeekEntry[]; sponsorImages?: SponsorImage[] };
+type SponsorImage = { fileName: string; src: string };
 
 const shortName = (name: string) => name.split(' ').map((part) => part[0]).join('').slice(0, 7).toUpperCase();
 const displayDate = (date: string) => new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(date));
@@ -229,7 +230,7 @@ function StatBlock({ value, label, accent = false }: { value: string; label: str
   return <div className={`stat-block${accent ? ' stat-block--accent' : ''}`}><strong>{value}</strong><span>{label}</span></div>;
 }
 
-export default function TeamDashboard({ playersBySeason, bannerImages, groundImage, historyImages = [], playerImages, seasonFiles, seasonStatistics, scoreCards, upcomingScheduleMatches = [], playerOfTheWeek = [] }: DashboardProps) {
+export default function TeamDashboard({ playersBySeason, bannerImages, groundImage, historyImages = [], playerImages, seasonFiles, seasonStatistics, scoreCards, upcomingScheduleMatches = [], playerOfTheWeek = [], sponsorImages = [] }: DashboardProps) {
   const [bannerImageIndex, setBannerImageIndex] = useState(0);
   const [historyImageIndex, setHistoryImageIndex] = useState(0);
   const [format, setFormat] = useState(site.filters.all);
@@ -441,7 +442,12 @@ export default function TeamDashboard({ playersBySeason, bannerImages, groundIma
   const scoreCardOfTheWeek = currentPlayerOfTheWeek ? seasonScoreCards.find((scoreCard) => scoreCard.date === currentPlayerOfTheWeek.date) : undefined;
   const navigationItems = site.navigation.filter((item) => item.href !== '#player-of-the-week' || currentPlayerOfTheWeek);
   // Section numbers ("01 / The Snapshot") follow the sections actually shown, so hiding one never leaves a gap.
-  const visibleSections: SectionKey[] = ['snapshot', ...(currentPlayerOfTheWeek ? ['playerOfTheWeek' as const] : []), 'performance', 'matches', 'squad', 'history', 'records'];
+  // Logo files are matched to their name and link in site.json; an unlisted logo still shows, named after its file.
+  const sponsors = sponsorImages.map((image) => {
+    const details = site.sponsors.find((sponsor) => sponsor.file === image.fileName);
+    return { src: image.src, name: details?.name ?? image.fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), url: details?.url };
+  });
+  const visibleSections: SectionKey[] = ['snapshot', ...(currentPlayerOfTheWeek ? ['playerOfTheWeek' as const] : []), 'performance', 'matches', 'squad', 'history', 'records', ...(sponsors.length ? ['sponsors' as const] : [])];
   const sectionLabel = (key: SectionKey) => `${String(visibleSections.indexOf(key) + 1).padStart(2, '0')} / ${site.sections[key].label}`;
   return (
     <main>
@@ -537,6 +543,7 @@ export default function TeamDashboard({ playersBySeason, bannerImages, groundIma
       </section>
 
       <section className="records section-dark" id="records"><div className="page-width"><SectionLabel>{sectionLabel('records')}</SectionLabel><div className="records-intro"><div><span className="records-season-label">{formatDisplayName(selectedRecordSeason?.season ?? seasonLabel)}</span><h2>{site.sections.records.titleBefore}<br /><em>{site.sections.records.titleEmphasis}</em></h2></div><p>{site.sections.records.description}</p></div><div className="records-data"><div className="record-season-tabs" role="tablist" aria-label="Record seasons">{recordSeasons.map((season, index) => { const isSelected = season.fileName === selectedRecordSeason?.fileName; return <button className={isSelected ? 'is-active' : ''} type="button" role="tab" aria-selected={isSelected} aria-controls="season-record-panel" id={`record-season-tab-${index}`} key={season.fileName} onClick={() => setSelectedRecordFileName(season.fileName)}>{index === 0 ? 'Current season' : 'Previous season'}</button>; })}</div><div className="record-list" role="tabpanel" id="season-record-panel" aria-labelledby={`record-season-tab-${recordSeasons.findIndex((season) => season.fileName === selectedRecordSeason?.fileName)}`} key={selectedRecordSeason?.fileName}>{seasonRecords.map((record) => <div key={record.label}><span>{record.label}</span><b>{record.value} <small>{record.detail}</small></b></div>)}</div></div></div></section>
+      {sponsors.length > 0 && <section className="sponsors section-cream" id="sponsors"><div className="page-width"><div className="section-heading"><div><SectionLabel>{sectionLabel('sponsors')}</SectionLabel><h2>{site.sections.sponsors.titleBefore}<br /><em>{site.sections.sponsors.titleEmphasis}</em></h2></div><p className="section-aside">{text(site.sections.sponsors.description, { team: team.name })}</p></div><ul className="sponsor-list">{sponsors.map((sponsor) => { const logo = <img src={sponsor.src} alt={sponsor.name} loading="lazy" decoding="async" />; return <li key={sponsor.src}>{sponsor.url ? <a className="sponsor-card" href={sponsor.url} target="_blank" rel="noopener noreferrer" aria-label={`${sponsor.name} (opens in a new tab)`}>{logo}</a> : <div className="sponsor-card">{logo}</div>}</li>; })}</ul></div></section>}
 
   <footer className="site-footer"><div className="page-width"><div className="footer-top"><div className="footer-brand"><img className="brand-mark" src={assetPath(site.assets.logoImage)} alt={`${team.name} logo`} /><div><strong>{team.name.toUpperCase()}</strong><p>{site.footer.tagline}</p></div></div><a className="footer-social-link" href="https://www.facebook.com/share/18DwXDXe2p/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Visit Ceylon Sharks on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.1H7v3.2h2.8V21h3.7z" /></svg></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} CEYLON SHARKS</span><span>{site.actions.madeForMoments} <ArrowUpRight size={14} /></span></div></div></footer>
 

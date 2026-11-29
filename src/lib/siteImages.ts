@@ -9,6 +9,7 @@
 //   src/assets/history_images/   Our Story carousel
 //   src/assets/ground_images/    fallback Our Story image (first file only)
 //   src/assets/player_images/    player photos, named {playerId}.png/.jpg
+//   src/assets/sponsors/         sponsor logos; names and links come from site.json, keyed by file name
 
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -19,6 +20,7 @@ const bannerModules: ImageModules = import.meta.glob('../assets/banner_images/*.
 const historyModules: ImageModules = import.meta.glob('../assets/history_images/*.{avif,gif,jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true });
 const groundModules: ImageModules = import.meta.glob('../assets/ground_images/*.{avif,gif,jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true });
 const playerModules: ImageModules = import.meta.glob('../assets/player_images/*.{avif,gif,jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true });
+const sponsorModules: ImageModules = import.meta.glob('../assets/sponsors/*.{avif,gif,jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true });
 
 const fileNameOf = (path: string) => path.split('/').pop() ?? path;
 
@@ -35,11 +37,13 @@ async function compressAll(modules: ImageModules, maxWidth: number, quality = 80
 // Widths are about 2x the size each image is shown at, so they stay sharp on high-density screens.
 // The hero banner sits under a dark gradient overlay, so it tolerates stronger compression.
 export async function loadSiteImages() {
-  const [banners, history, ground, players] = await Promise.all([
+  const [banners, history, ground, players, sponsors] = await Promise.all([
     compressAll(bannerModules, 1920, 65),
     compressAll(historyModules, 1200, 75),
     compressAll(groundModules, 1200, 75),
     compressAll(playerModules, 800),
+    // Logos are shown about 60px tall, so 600px wide is plenty even for long wordmarks.
+    compressAll(sponsorModules, 600, 90),
   ]);
 
   return {
@@ -51,5 +55,6 @@ export async function loadSiteImages() {
         .filter((image) => /^\d+\.[a-z]+$/i.test(image.fileName))
         .map((image) => [image.fileName.replace(/\.[^.]+$/, ''), image.src]),
     ) as Record<string, string>,
+    sponsorImages: sponsors,
   };
 }
