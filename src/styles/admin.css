@@ -1008,6 +1008,12 @@
   margin: 8px 0 16px;
 }
 
+.ad-upload-from-extension {
+  border-left: 2px solid var(--ad-amber);
+  margin: 0 0 16px;
+  padding-left: 10px;
+}
+
 .ad-upload-season-hint {
   margin: 6px 0 0;
 }
