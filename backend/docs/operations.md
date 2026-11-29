@@ -305,6 +305,14 @@ from its contents and saves it under the name the site's build expects:
   `2027_JANUARY_SUPREME_DIVISION`). Its squad file (`public/players/...`) is
   still added separately.
 
+The CricClubs Results Reader extension (separate private repo
+`cricclubs-results-reader`, v0.15.0+) can hand files over instead: its
+**Send to Ceylon Sharks** opens `/admin/?tab=uploads` (the panel opens the
+Uploads tab after sign-in), and its `site-bridge.js` passes the collected files
+to the tab with a `window.postMessage` handshake (`source: "cricclubs-reader"`
+/ `"ceylonsharks-admin"`, same window and origin only). They're queued like
+picked files - checked, previewed, never published without the captain's click.
+
 Once the commit lands, the `notify-site-photos` Lambda (shared with Site
 photos, event `topic: "match-data"`) waits for the live site to include it and
 emails the captain, vice-captain and site owner "Match data is live" with the

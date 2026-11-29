@@ -6,8 +6,13 @@ import { fetchUploadSeasons, uploadMatchData, type AdminApiError, type UploadChe
 // backend recognises each from its contents and saves it under the name the
 // site expects. Everything queued is checked as you go and published together
 // as one commit, so the site deploys once however many files there are.
+// The CricClubs extension can also hand files over (see the handshake below).
 
 const NEW_SEASON = '__new__';
+// window.postMessage handshake with the CricClubs Results Reader extension's
+// site-bridge.js, which hands over the files collected with its "+ Upload".
+const EXTENSION_SOURCE = 'cricclubs-reader';
+const SITE_SOURCE = 'ceylonsharks-admin';
 const MAX_FILES = 20;
 const MAX_FILE_BYTES = 1_000_000;
 
@@ -64,6 +69,7 @@ export default function UploadsManager({ sessionToken, onSessionExpired }: Uploa
   const [checkError, setCheckError] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [published, setPublished] = useState<{ commitUrl: string; summary: string[]; emailed: boolean } | null>(null);
+  const [fromExtension, setFromExtension] = useState(0);
   const nextId = useRef(1);
   const checkSequence = useRef(0);
 
@@ -146,13 +152,40 @@ export default function UploadsManager({ sessionToken, onSessionExpired }: Uploa
       }),
     );
     if (chosen.length > room) setCheckError(`Up to ${MAX_FILES} files per upload. Publish these, then add the rest.`);
-    setFiles((current) => [...current, ...read]);
-    // A new season's name usually comes with its schedule file.
-    if (isNew && !newSeasonText) {
-      const suggested = read.map((file) => seasonInFile(file.content)).find(Boolean);
-      if (suggested) setNewSeasonText(suggested);
-    }
+    queue(read);
   }
+
+  function queue(read: QueuedFile[]) {
+    setFiles((current) => [...current, ...read].slice(0, MAX_FILES));
+    // A new season's name usually comes with its schedule file.
+    const suggested = read.map((file) => seasonInFile(file.content)).find(Boolean);
+    if (suggested) setNewSeasonText((current) => current || suggested);
+  }
+
+  // Files from the CricClubs extension: announce the tab is open, take its files once, confirm receipt.
+  useEffect(() => {
+    if (!seasons) return undefined;
+    const reply = (message: Record<string, unknown>) => window.postMessage({ source: SITE_SOURCE, ...message }, window.location.origin);
+    function onMessage(event: MessageEvent) {
+      if (event.source !== window || event.origin !== window.location.origin) return;
+      const data = event.data as { source?: unknown; type?: unknown; files?: unknown } | null;
+      if (!data || data.source !== EXTENSION_SOURCE) return;
+      if (data.type === 'bridge-ready') reply({ type: 'uploads-ready' });
+      if (data.type === 'upload-files' && Array.isArray(data.files)) {
+        const received = data.files
+          .filter((file): file is { name: string; content: unknown } => typeof file?.name === 'string' && typeof file.content === 'object' && file.content !== null)
+          .map((file): QueuedFile => ({ id: nextId.current++, name: file.name.slice(0, 200), content: file.content, readError: null }));
+        if (received.length) {
+          queue(received);
+          setFromExtension((current) => current + received.length);
+        }
+        reply({ type: 'files-received', count: received.length });
+      }
+    }
+    window.addEventListener('message', onMessage);
+    reply({ type: 'uploads-ready' });
+    return () => window.removeEventListener('message', onMessage);
+  }, [seasons]);
 
   function removeFile(id: number) {
     setFiles((current) => current.filter((file) => file.id !== id));
@@ -170,8 +203,10 @@ export default function UploadsManager({ sessionToken, onSessionExpired }: Uploa
         return;
       }
       setPublished({ commitUrl: result.commitUrl, summary: result.summary, emailed: result.notifications === 'scheduled' });
+      setFromExtension(0);
       setFiles([]);
       setFixtureChoices({});
+      window.history.replaceState(null, '', window.location.pathname);
       setCheck(null);
       if (isNew) {
         setSeasons((current) => [season, ...(current ?? [])]);
@@ -232,6 +267,12 @@ export default function UploadsManager({ sessionToken, onSessionExpired }: Uploa
             ))}
           </ul>
         </div>
+      )}
+
+      {fromExtension > 0 && files.length > 0 && (
+        <p className="ad-hint ad-upload-from-extension" role="status">
+          {fromExtension} file{fromExtension === 1 ? '' : 's'} added from the CricClubs extension. Check the season and the details below, then publish.
+        </p>
       )}
 
       <div className="ad-field">

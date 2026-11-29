@@ -107,7 +107,9 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
       const result = await fetchMatches(activeSession.token);
       setMatches(result.matches);
       setCanPublishPotw(result.canPublishPlayerOfTheWeek);
-      setPhase('matches');
+      // ?tab=uploads (the CricClubs extension's "Send to Ceylon Sharks") opens the Uploads tab after sign-in.
+      const wantsUploads = new URLSearchParams(window.location.search).get('tab') === 'uploads';
+      setPhase(wantsUploads && result.canPublishPlayerOfTheWeek ? 'uploads' : 'matches');
     } catch (error) {
       const apiError = error as AdminApiError;
       if (apiError.status === 401) {
