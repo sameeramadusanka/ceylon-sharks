@@ -71,6 +71,8 @@ export default function UploadsManager({ sessionToken, onSessionExpired }: Uploa
   const [published, setPublished] = useState<{ commitUrl: string; summary: string[]; emailed: boolean } | null>(null);
   const [fromExtension, setFromExtension] = useState(0);
   const nextId = useRef(1);
+  /** Name + contents of every file the extension has handed over, so a repeated handover can't queue it twice. */
+  const extensionFiles = useRef(new Set<string>());
   const checkSequence = useRef(0);
 
   function handleError(error: unknown, show: (message: string) => void) {
@@ -174,6 +176,13 @@ export default function UploadsManager({ sessionToken, onSessionExpired }: Uploa
       if (data.type === 'upload-files' && Array.isArray(data.files)) {
         const received = data.files
           .filter((file): file is { name: string; content: unknown } => typeof file?.name === 'string' && typeof file.content === 'object' && file.content !== null)
+          .filter((file) => {
+            // Checked and recorded here, not in a state update, so two handovers in the same moment can't both get through.
+            const key = `${file.name}\n${JSON.stringify(file.content)}`;
+            if (extensionFiles.current.has(key)) return false;
+            extensionFiles.current.add(key);
+            return true;
+          })
           .map((file): QueuedFile => ({ id: nextId.current++, name: file.name.slice(0, 200), content: file.content, readError: null }));
         if (received.length) {
           queue(received);
