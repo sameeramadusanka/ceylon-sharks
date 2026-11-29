@@ -1,8 +1,6 @@
 {
   "match": {
-    "id": "2026 SEPTEMBER SUPREME DIVISION",
     "competition": "2026 SEPTEMBER SUPREME DIVISION",
-    "matchTitle": "Cool Stars Vs Ceylon Sharks",
     "date": "2026-11-28",
     "teams": {
       "home": {
@@ -22,13 +20,13 @@
         "value": 49
       },
       "summary": "Cool Stars won by 49 runs"
-    }
+    },
+    "id": "2026 SEPTEMBER SUPREME DIVISION",
+    "matchTitle": "Cool Stars Vs Ceylon Sharks"
   },
   "innings": [
     {
-      "inningsNumber": 1,
       "team": "Cool Stars",
-      "opponent": "Ceylon Sharks",
       "score": {
         "runs": 130,
         "wickets": 7,
@@ -46,8 +44,8 @@
           },
           "runs": 11,
           "balls": 19,
-          "fours": 0,
           "sixes": 1,
+          "fours": 0,
           "strikeRate": 57.89
         },
         {
@@ -59,9 +57,9 @@
           },
           "runs": 3,
           "balls": 6,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 50.0
+          "fours": 0,
+          "strikeRate": 50
         },
         {
           "player": "Kaviyarasan Sekar",
@@ -72,9 +70,9 @@
           },
           "runs": 0,
           "balls": 2,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 0.0
+          "fours": 0,
+          "strikeRate": 0
         },
         {
           "player": "Elakkiyan Ramadoos",
@@ -85,8 +83,8 @@
           },
           "runs": 50,
           "balls": 36,
-          "fours": 1,
           "sixes": 6,
+          "fours": 1,
           "strikeRate": 138.89
         },
         {
@@ -98,8 +96,8 @@
           },
           "runs": 40,
           "balls": 22,
-          "fours": 3,
           "sixes": 3,
+          "fours": 3,
           "strikeRate": 181.82
         },
         {
@@ -111,9 +109,9 @@
           },
           "runs": 0,
           "balls": 3,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 0.0
+          "fours": 0,
+          "strikeRate": 0
         },
         {
           "player": "Vijayakumar Anbazhagan",
@@ -124,9 +122,9 @@
           },
           "runs": 0,
           "balls": 2,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 0.0
+          "fours": 0,
+          "strikeRate": 0
         },
         {
           "player": "Manikandan Periyasamy",
@@ -137,9 +135,9 @@
           },
           "runs": 12,
           "balls": 3,
-          "fours": 0,
           "sixes": 2,
-          "strikeRate": 400.0
+          "fours": 0,
+          "strikeRate": 400
         },
         {
           "player": "Senthil Murugan Marikannu",
@@ -150,9 +148,9 @@
           },
           "runs": 0,
           "balls": 0,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 0.0
+          "fours": 0,
+          "strikeRate": 0
         },
         {
           "player": "Urangavali Chithamparam",
@@ -163,9 +161,9 @@
           },
           "runs": 0,
           "balls": 0,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 0.0
+          "fours": 0,
+          "strikeRate": 0
         },
         {
           "player": "Rajadurai Rajendiran",
@@ -176,93 +174,95 @@
           },
           "runs": 0,
           "balls": 0,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 0.0
+          "fours": 0,
+          "strikeRate": 0
         }
       ],
-      "extras": {
-        "byes": 0,
-        "legByes": 0,
-        "wides": 11,
-        "noBalls": 3,
-        "penalty": 0,
-        "total": 14
-      },
       "bowling": [
         {
           "player": "Sampath Basnagoda",
           "overs": "3",
-          "maidens": 0,
           "runs": 15,
           "wickets": 0,
+          "economy": 5,
           "wides": 3,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 13,
-          "economy": 5.0
+          "dotBalls": 13
         },
         {
           "player": "Chamara Jayalath",
           "overs": "3",
-          "maidens": 0,
           "runs": 22,
           "wickets": 0,
+          "economy": 7.33,
           "wides": 0,
+          "maidens": 0,
           "noBalls": 2,
           "hattricks": 0,
-          "dotBalls": 9,
-          "economy": 7.33
+          "dotBalls": 9
         },
         {
           "player": "Tharindu Hettiarachchi",
           "overs": "3",
-          "maidens": 0,
           "runs": 10,
           "wickets": 4,
+          "economy": 3.33,
           "wides": 2,
+          "maidens": 0,
           "noBalls": 1,
           "hattricks": 0,
-          "dotBalls": 14,
-          "economy": 3.33
+          "dotBalls": 14
         },
         {
           "player": "Thameera Muthukumarana",
           "overs": "2",
-          "maidens": 0,
           "runs": 28,
           "wickets": 0,
+          "economy": 14,
           "wides": 3,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 7,
-          "economy": 14.0
+          "dotBalls": 7
         },
         {
           "player": "Nuwan Sanjeewa",
           "overs": "3",
-          "maidens": 0,
           "runs": 37,
           "wickets": 3,
+          "economy": 12.33,
           "wides": 3,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 8,
-          "economy": 12.33
+          "dotBalls": 8
         },
         {
           "player": "Hasitha De Silva",
           "overs": "1",
-          "maidens": 0,
           "runs": 18,
           "wickets": 0,
+          "economy": 18,
           "wides": 0,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 1,
-          "economy": 18.0
+          "dotBalls": 1
         }
       ],
+      "extras": {
+        "noBalls": 3,
+        "penalty": 0,
+        "legByes": 0,
+        "total": 14,
+        "byes": 0,
+        "wides": 11
+      },
+      "opponent": "Ceylon Sharks",
+      "inningsNumber": 1,
       "fallOfWickets": [
         {
           "wicketNumber": 1,
@@ -309,9 +309,7 @@
       ]
     },
     {
-      "inningsNumber": 2,
       "team": "Ceylon Sharks",
-      "opponent": "Cool Stars",
       "score": {
         "runs": 81,
         "wickets": 9,
@@ -329,22 +327,22 @@
           },
           "runs": 3,
           "balls": 8,
-          "fours": 0,
           "sixes": 0,
+          "fours": 0,
           "strikeRate": 37.5
         },
         {
           "player": "Hasitha De Silva",
           "dismissal": {
             "type": "RUN_OUT",
-            "fielder": null,
-            "bowler": "Subbiah Natarajan"
+            "fielder": "Subbiah Natarajan",
+            "bowler": null
           },
           "runs": 3,
           "balls": 5,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 60.0
+          "fours": 0,
+          "strikeRate": 60
         },
         {
           "player": "Chamara Jayalath",
@@ -355,8 +353,8 @@
           },
           "runs": 8,
           "balls": 14,
-          "fours": 0,
           "sixes": 1,
+          "fours": 0,
           "strikeRate": 57.14
         },
         {
@@ -368,8 +366,8 @@
           },
           "runs": 7,
           "balls": 12,
-          "fours": 1,
           "sixes": 0,
+          "fours": 1,
           "strikeRate": 58.33
         },
         {
@@ -381,8 +379,8 @@
           },
           "runs": 1,
           "balls": 3,
-          "fours": 0,
           "sixes": 0,
+          "fours": 0,
           "strikeRate": 33.33
         },
         {
@@ -394,9 +392,9 @@
           },
           "runs": 12,
           "balls": 10,
-          "fours": 1,
           "sixes": 1,
-          "strikeRate": 120.0
+          "fours": 1,
+          "strikeRate": 120
         },
         {
           "player": "Kasun Sampath",
@@ -407,8 +405,8 @@
           },
           "runs": 2,
           "balls": 7,
-          "fours": 0,
           "sixes": 0,
+          "fours": 0,
           "strikeRate": 28.57
         },
         {
@@ -420,9 +418,9 @@
           },
           "runs": 12,
           "balls": 10,
-          "fours": 1,
           "sixes": 1,
-          "strikeRate": 120.0
+          "fours": 1,
+          "strikeRate": 120
         },
         {
           "player": "Lasitha Lokuge",
@@ -433,9 +431,9 @@
           },
           "runs": 3,
           "balls": 12,
-          "fours": 0,
           "sixes": 0,
-          "strikeRate": 25.0
+          "fours": 0,
+          "strikeRate": 25
         },
         {
           "player": "Sampath Basnagoda",
@@ -446,8 +444,8 @@
           },
           "runs": 2,
           "balls": 3,
-          "fours": 0,
           "sixes": 0,
+          "fours": 0,
           "strikeRate": 66.67
         },
         {
@@ -459,105 +457,107 @@
           },
           "runs": 14,
           "balls": 8,
-          "fours": 0,
           "sixes": 2,
-          "strikeRate": 175.0
+          "fours": 0,
+          "strikeRate": 175
         }
       ],
-      "extras": {
-        "byes": 0,
-        "legByes": 0,
-        "wides": 12,
-        "noBalls": 2,
-        "penalty": 0,
-        "total": 14
-      },
       "bowling": [
         {
           "player": "Subbiah Natarajan",
           "overs": "2",
-          "maidens": 0,
           "runs": 8,
           "wickets": 1,
+          "economy": 4,
           "wides": 5,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 9,
-          "economy": 4.0
+          "dotBalls": 9
         },
         {
           "player": "Senthil Murugan Marikannu",
           "overs": "2",
-          "maidens": 0,
           "runs": 5,
           "wickets": 0,
+          "economy": 2.5,
           "wides": 1,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 9,
-          "economy": 2.5
+          "dotBalls": 9
         },
         {
           "player": "Kaviyarasan Sekar",
           "overs": "2",
-          "maidens": 0,
           "runs": 19,
           "wickets": 1,
+          "economy": 9.5,
           "wides": 1,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 6,
-          "economy": 9.5
+          "dotBalls": 6
         },
         {
           "player": "Elakkiyan Ramadoos",
           "overs": "3",
-          "maidens": 0,
           "runs": 18,
           "wickets": 1,
+          "economy": 6,
           "wides": 1,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 11,
-          "economy": 6.0
+          "dotBalls": 11
         },
         {
           "player": "Dinu Lee",
           "overs": "3",
-          "maidens": 0,
           "runs": 10,
           "wickets": 2,
+          "economy": 3.33,
           "wides": 2,
+          "maidens": 0,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 13,
-          "economy": 3.33
+          "dotBalls": 13
         },
         {
           "player": "Rajadurai Rajendiran",
           "overs": "2",
-          "maidens": 0,
           "runs": 13,
           "wickets": 3,
+          "economy": 6.5,
           "wides": 2,
+          "maidens": 0,
           "noBalls": 1,
           "hattricks": 0,
-          "dotBalls": 8,
-          "economy": 6.5
+          "dotBalls": 8
         },
         {
           "player": "Palaniappan Murugappan",
           "overs": "1",
-          "maidens": 0,
           "runs": 8,
           "wickets": 0,
+          "economy": 8,
           "wides": 0,
+          "maidens": 0,
           "noBalls": 1,
           "hattricks": 0,
-          "dotBalls": 5,
-          "economy": 8.0
+          "dotBalls": 5
         }
       ],
+      "extras": {
+        "noBalls": 2,
+        "penalty": 0,
+        "legByes": 0,
+        "total": 14,
+        "byes": 0,
+        "wides": 12
+      },
+      "opponent": "Cool Stars",
+      "inningsNumber": 2,
       "fallOfWickets": [
         {
           "wicketNumber": 1,
@@ -617,9 +617,9 @@
     }
   ],
   "matchSummary": {
-    "firstInnings": "Cool Stars 130/7 (15 overs)",
     "secondInnings": "Ceylon Sharks 81/9 (15 overs)",
     "winner": "Cool Stars",
-    "margin": "49 runs"
+    "margin": "49 runs",
+    "firstInnings": "Cool Stars 130/7 (15 overs)"
   }
 }
