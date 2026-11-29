@@ -333,6 +333,12 @@ Resources:
       LogGroupName: !Sub /aws/lambda/${AWS::StackName}-notify-site-photos
       RetentionInDays: 30
 
+  AdminUploadsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-admin-uploads
+      RetentionInDays: 30
+
   AdminScheduleLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -779,7 +785,56 @@ Resources:
         EntryPoints: [src/handlers/adminSchedule.ts]
         Target: es2022
 
-  # Started (asynchronously) by SitePhotosFunction. Waits until the live site
+  # Admin "Uploads" tab: schedules, scorecards and team stats as JSON files
+  # (e.g. from the CricClubs extension), recognised from their contents,
+  # renamed to the site's file names and committed as ONE commit (same token
+  # and branch as Player of the Week). Then emails the captain, vice-captain
+  # and site owner once the site is live, via NotifySitePhotosFunction.
+  # Captain, vice-captain and site owner only.
+  AdminUploadsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-admin-uploads
+      CodeUri: ../backend
+      Handler: src/handlers/adminUploads.handler
+      Timeout: 30
+      MemorySize: 512
+      LoggingConfig:
+        LogGroup: !Ref AdminUploadsLogGroup
+      Environment:
+        Variables:
+          GITHUB_REPO: !Ref GithubRepo
+          POTW_PUBLISH_BRANCH: !Ref PlayerOfTheWeekPublishBranch
+          POTW_BASE_BRANCH: main
+          GITHUB_TOKEN_PARAMETER: !Sub /${GithubTokenParameterName}
+          NOTIFY_SITE_PHOTOS_FUNCTION: !Ref NotifySitePhotosFunction
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminSessionsTable
+        - SSMParameterReadPolicy:
+            ParameterName: !Ref GithubTokenParameterName
+        - LambdaInvokePolicy:
+            FunctionName: !Ref NotifySitePhotosFunction
+      Events:
+        List:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AvailabilityHttpApi
+            Path: /admin/uploads
+            Method: GET
+        Upload:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AvailabilityHttpApi
+            Path: /admin/uploads
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints: [src/handlers/adminUploads.ts]
+        Target: es2022
+
+  # Started (asynchronously) by SitePhotosFunction and AdminUploadsFunction. Waits until the live site
   # was built from the new commit, then emails the publishers.
   NotifySitePhotosFunction:
     Type: AWS::Serverless::Function

@@ -1002,6 +1002,128 @@
   color: var(--ad-green);
 }
 
+/* Uploads tab */
+.ad-upload-add {
+  display: block;
+  margin: 8px 0 16px;
+}
+
+.ad-upload-season-hint {
+  margin: 6px 0 0;
+}
+
+.ad-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.ad-upload-item {
+  background: #0f1011;
+  border: 1px solid var(--ad-line);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+}
+
+.ad-upload-item--error {
+  border-color: var(--ad-red);
+}
+
+.ad-upload-item p {
+  margin: 0;
+}
+
+.ad-upload-item__head {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ad-upload-item__kind {
+  border: 1px solid var(--ad-amber);
+  border-radius: 3px;
+  color: var(--ad-amber);
+  flex-shrink: 0;
+  font-family: var(--ad-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  text-transform: uppercase;
+}
+
+.ad-upload-item__name {
+  color: var(--ad-muted);
+  flex: 1;
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-upload-item__description {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ad-upload-item__saved {
+  color: var(--ad-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ad-upload-item code,
+.ad-upload-season-hint code {
+  font-family: var(--ad-mono);
+  font-size: 11px;
+}
+
+.ad-upload-item__fixture {
+  margin: 4px 0 0;
+}
+
+.ad-upload-item__warning {
+  color: var(--ad-amber);
+  font-size: 12px;
+}
+
+.ad-upload-item .ad-error {
+  font-size: 13px;
+}
+
+.ad-upload-item__details {
+  color: var(--ad-muted);
+  font-size: 12px;
+}
+
+.ad-upload-item__details summary {
+  cursor: pointer;
+}
+
+.ad-upload-item__details ul,
+.ad-upload-summary {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.ad-upload-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ad-upload-actions .ad-hint {
+  margin: 0;
+}
+
 .ad-schedule-format {
   border: 1px solid var(--ad-amber);
   border-radius: 3px;
