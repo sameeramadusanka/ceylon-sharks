@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import type { AvailabilityConfig } from './config.js';
+import { DAILY_RUN_HOUR } from './dailyRun.js';
 import { calendarDaysUntil, closureDeadline } from './time.js';
 
 // "Send invitations now" from the admin Schedule tab: for a match added too
@@ -15,8 +16,11 @@ const SAME_DAY_CLOSING_LEAD_MS = 2 * 60 * 60 * 1000;
 const MIN_SAME_DAY_MS = 30 * 60 * 1000;
 
 export type ManualInvitationPlan =
-  /** May send. customClosing is set when the normal deadline has gone and the match gets its own. */
-  | { sendable: true; closesAt: DateTime; customClosing: boolean }
+  /**
+   * May send. customClosing is set when the normal deadline has gone and the match gets its own.
+   * automaticDate is set when the daily run will still send them by itself on that date (at DAILY_RUN_HOUR).
+   */
+  | { sendable: true; closesAt: DateTime; customClosing: boolean; automaticDate?: string }
   | { sendable: false; reason: 'past' | 'automatic' | 'too-late'; automaticDate?: string };
 
 type TimingConfig = Pick<AvailabilityConfig, 'timeZone' | 'invitationDaysBefore' | 'closureDaysBefore' | 'closureLocalTime'>;
@@ -29,6 +33,20 @@ export function matchStart(matchDate: string, time: string, timeZone: string): D
   return DateTime.fromISO(matchDate, { zone: timeZone }).set({ hour, minute: Number(parsed[2]), second: 0, millisecond: 0 });
 }
 
+/**
+ * The date of the next daily run that will send this match's invitations by itself, or undefined if none will.
+ * The daily run sends them when the match is invitationDaysBefore days away, and catches up a match added later
+ * while it is still more than closureDaysBefore days away (see dueActions.ts). Before DAILY_RUN_HOUR the next
+ * run is today's; from then on it is tomorrow's.
+ */
+export function nextAutomaticInvitationDate(matchDate: string, config: TimingConfig, now: DateTime = DateTime.now()): string | undefined {
+  const local = now.setZone(config.timeZone);
+  const runDay = local.hour < DAILY_RUN_HOUR ? local.startOf('day') : local.startOf('day').plus({ days: 1 });
+  const daysAtRun = calendarDaysUntil(matchDate, config.timeZone, runDay);
+  if (daysAtRun > config.closureDaysBefore && daysAtRun <= config.invitationDaysBefore) return runDay.toISODate() ?? undefined;
+  return undefined;
+}
+
 export function planManualInvitation(match: { matchDate: string; time: string }, config: TimingConfig, now: DateTime = DateTime.now()): ManualInvitationPlan {
   const days = calendarDaysUntil(match.matchDate, config.timeZone, now);
   if (days < 0) return { sendable: false, reason: 'past' };
@@ -39,7 +57,9 @@ export function planManualInvitation(match: { matchDate: string; time: string },
 
   // Still ahead of the normal deadline: the usual closing time, reminder and summary all apply.
   if (days > config.closureDaysBefore) {
-    return { sendable: true, closesAt: closureDeadline(match.matchDate, config.timeZone, config.closureDaysBefore, config.closureLocalTime), customClosing: false };
+    const closesAt = closureDeadline(match.matchDate, config.timeZone, config.closureDaysBefore, config.closureLocalTime);
+    const automaticDate = nextAutomaticInvitationDate(match.matchDate, config, now);
+    return automaticDate ? { sendable: true, closesAt, customClosing: false, automaticDate } : { sendable: true, closesAt, customClosing: false };
   }
 
   // Too late for the normal deadline: close the night before the match...

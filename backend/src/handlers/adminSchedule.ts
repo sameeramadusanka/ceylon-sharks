@@ -99,7 +99,8 @@ export interface ScheduleItem {
 /**
  * Where a fixture's availability invitations stand:
  *  - sent / sending / failed: from the coordinator's record (closesAt = when availability closes);
- *  - not-sent + sendable: a captain may send them now (closesAt = when they would close);
+ *  - not-sent + sendable: a captain may send them now (closesAt = when they would close); with automaticDate
+ *    the daily run will also send them by itself that morning, so sending now is optional;
  *  - not-sent + automaticDate: too early - the daily job sends them that day;
  *  - not-sent + tooLate: too close to the start to be worth sending.
  */
@@ -310,7 +311,7 @@ async function invitationInfo(docClient: DocClient, config: Config, file: Schedu
     const closesAt = record?.closesAt ?? closureDeadline(match.date, config.timeZone, config.closureDaysBefore, config.closureLocalTime).toISO() ?? undefined;
     return { status, sendable: false, closesAt };
   }
-  if (plan.sendable) return { status, sendable: true, closesAt: plan.closesAt.toISO() ?? undefined };
+  if (plan.sendable) return { status, sendable: true, closesAt: plan.closesAt.toISO() ?? undefined, automaticDate: plan.automaticDate };
   return { status, sendable: false, automaticDate: plan.automaticDate, tooLate: plan.reason === 'too-late' || undefined };
 }
 

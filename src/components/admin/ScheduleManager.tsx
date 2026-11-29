@@ -167,6 +167,17 @@ export default function ScheduleManager({ scorecardDates, sessionToken, onSessio
       return <span className="ad-schedule-invite ad-schedule-invite--sent">Availability invitations sent{invitations.closesAt ? ` · closes ${displayClosing(invitations.closesAt)}` : ''}</span>;
     }
     if (invitations.status === 'sending') return <span className="ad-schedule-invite">Sending availability invitations…</span>;
+    if (invitations.sendable && invitations.status !== 'failed' && invitations.automaticDate) {
+      // The daily run will still send them by itself; sending now just gives players longer to answer.
+      return (
+        <span className="ad-schedule-invite">
+          Availability invitations go out automatically on {displayDate(invitations.automaticDate)} at 8:00 AM.{' '}
+          <button type="button" className="ad-link-button" onClick={() => sendInvitations(match)} disabled={saving}>
+            Send them now instead
+          </button>
+        </span>
+      );
+    }
     if (invitations.sendable) {
       return (
         <span className="ad-schedule-invite">
@@ -177,7 +188,7 @@ export default function ScheduleManager({ scorecardDates, sessionToken, onSessio
         </span>
       );
     }
-    if (invitations.automaticDate) return <span className="ad-schedule-invite">Availability invitations go out automatically on {displayDate(invitations.automaticDate)}</span>;
+    if (invitations.automaticDate) return <span className="ad-schedule-invite">Availability invitations go out automatically on {displayDate(invitations.automaticDate)} at 8:00 AM</span>;
     if (invitations.tooLate) return <span className="ad-schedule-invite">Too close to the start to send availability invitations</span>;
     return null;
   };

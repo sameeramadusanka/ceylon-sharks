@@ -283,14 +283,15 @@ export interface ScheduleItem {
 
 /**
  * Where a fixture's availability invitations stand. When `sendable`, a captain
- * may send them now (the match was added too late for the daily job).
+ * may send them now: the match was added too late for the daily job, or, with
+ * `automaticDate`, the daily job will still send them and sending now is optional.
  */
 export interface ScheduleInvitations {
   status: 'not-sent' | 'sending' | 'sent' | 'failed';
   sendable: boolean;
   /** ISO instant availability closes (or would close, if sent now). */
   closesAt?: string;
-  /** YYYY-MM-DD the daily job will send them, when it's too early. */
+  /** YYYY-MM-DD the daily job will send them by itself: when it's too early, or (with `sendable`) when sending now is optional. */
   automaticDate?: string;
   tooLate?: boolean;
 }
