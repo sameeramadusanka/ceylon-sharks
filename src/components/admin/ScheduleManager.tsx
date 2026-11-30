@@ -140,7 +140,10 @@ export default function ScheduleManager({ scorecardDates, sessionToken, onSessio
 
   function sendInvitations(match: ScheduleItem) {
     const closes = match.invitations?.closesAt ? ` Availability closes ${displayClosing(match.invitations.closesAt)}.` : '';
-    if (!window.confirm(`Email availability invitations for ${match.format} vs ${match.opponent} on ${displayDate(match.date)} to every active player now?${closes}`)) return;
+    const missed = match.invitations?.status === 'failed' ? (match.invitations.delivery?.failed.length ?? 0) : 0;
+    // Players invited on an earlier attempt are skipped, so a retry only emails the ones who missed out.
+    const recipients = missed > 0 ? `the ${missed === 1 ? 'player' : `${missed} players`} who didn't get them last time` : 'every active player';
+    if (!window.confirm(`Email availability invitations for ${match.format} vs ${match.opponent} on ${displayDate(match.date)} to ${recipients} now?${closes}`)) return;
     setResult(null);
     closeForm();
     submit({ action: 'invite', season, key: match.key });
@@ -163,10 +166,35 @@ export default function ScheduleManager({ scorecardDates, sessionToken, onSessio
   const renderInvitations = (match: ScheduleItem) => {
     const invitations = match.invitations;
     if (!invitations) return null;
+    const delivery = invitations.delivery;
     if (invitations.status === 'sent') {
-      return <span className="ad-schedule-invite ad-schedule-invite--sent">Availability invitations sent{invitations.closesAt ? ` · closes ${displayClosing(invitations.closesAt)}` : ''}</span>;
+      const reached = delivery ? ` to ${delivery.total} ${delivery.total === 1 ? 'player' : 'players'}` : '';
+      return <span className="ad-schedule-invite ad-schedule-invite--sent">Availability invitations sent{reached}{invitations.closesAt ? ` · closes ${displayClosing(invitations.closesAt)}` : ''}</span>;
     }
     if (invitations.status === 'sending') return <span className="ad-schedule-invite">Sending availability invitations…</span>;
+    if (invitations.status === 'failed' && delivery && delivery.failed.length > 0) {
+      // Most players usually did get theirs; say exactly who didn't, so it's clear what a retry will do.
+      const missed = delivery.failed.length;
+      return (
+        <div className="ad-schedule-invite ad-schedule-invite--partial">
+          Availability invitations sent to {delivery.sent} of {delivery.total} players. Not delivered to:
+          <ul className="ad-schedule-invite__failed">
+            {delivery.failed.map((player) => (
+              <li key={player.email}>
+                {player.name} <span className="ad-schedule-invite__email">({player.email})</span>
+              </li>
+            ))}
+          </ul>
+          {invitations.sendable ? (
+            <button type="button" className="ad-link-button" onClick={() => sendInvitations(match)} disabled={saving}>
+              Retry the {missed === 1 ? '1 player' : `${missed} players`} who missed out
+            </button>
+          ) : (
+            'Too close to the start to retry.'
+          )}
+        </div>
+      );
+    }
     if (invitations.sendable && invitations.status !== 'failed' && invitations.automaticDate) {
       // The daily run will still send them by itself; sending now just gives players longer to answer.
       return (

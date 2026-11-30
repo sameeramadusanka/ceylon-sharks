@@ -8,7 +8,7 @@ import { logger } from '../logger.js';
 import { computeMatchId } from '../matchId.js';
 import { planManualInvitation } from '../manualInvitation.js';
 import { closureDeadline } from '../time.js';
-import { claimManualInvitation, createDocumentClient, getAction, markActionFailed, type ManualInvitationMatch } from '../repositories/scheduledActionsRepository.js';
+import { claimManualInvitation, createDocumentClient, getAction, markActionFailed, type InvitationDelivery, type ManualInvitationMatch } from '../repositories/scheduledActionsRepository.js';
 import { startAsyncInvoke } from './notifyTrigger.js';
 import type { ManualInvitationEvent } from './coordinator.js';
 
@@ -110,6 +110,8 @@ export interface InvitationInfo {
   closesAt?: string;
   automaticDate?: string;
   tooLate?: boolean;
+  /** sent / failed: how many players were invited, and who the latest attempt missed (absent on older records). */
+  delivery?: InvitationDelivery;
 }
 
 export class ScheduleError extends Error {
@@ -307,12 +309,13 @@ async function invitationInfo(docClient: DocClient, config: Config, file: Schedu
   const target = toInvitationMatch(file, match);
   const record = await getAction(docClient, config.scheduledActionsTable, 'INVITATION', target.matchId);
   const status = record ? STATUS_NAMES[record.status] : 'not-sent';
+  const delivery = (status === 'sent' || status === 'failed') && record?.delivery ? { delivery: record.delivery } : {};
   if (status === 'sent' || status === 'sending') {
     const closesAt = record?.closesAt ?? closureDeadline(match.date, config.timeZone, config.closureDaysBefore, config.closureLocalTime).toISO() ?? undefined;
-    return { status, sendable: false, closesAt };
+    return { status, sendable: false, closesAt, ...delivery };
   }
-  if (plan.sendable) return { status, sendable: true, closesAt: plan.closesAt.toISO() ?? undefined, automaticDate: plan.automaticDate };
-  return { status, sendable: false, automaticDate: plan.automaticDate, tooLate: plan.reason === 'too-late' || undefined };
+  if (plan.sendable) return { status, sendable: true, closesAt: plan.closesAt.toISO() ?? undefined, automaticDate: plan.automaticDate, ...delivery };
+  return { status, sendable: false, automaticDate: plan.automaticDate, tooLate: plan.reason === 'too-late' || undefined, ...delivery };
 }
 
 async function withInvitations(docClient: DocClient, config: Config, file: ScheduleFile | undefined): Promise<ScheduleItem[]> {

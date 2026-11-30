@@ -4,7 +4,9 @@ import { loadConfig } from './config.js';
 import { logger } from './logger.js';
 import { closureDeadline } from './time.js';
 import { generateToken } from './token.js';
-import { createDocumentClient } from './repositories/scheduledActionsRepository.js';
+import { createDocumentClient, type InvitationDelivery } from './repositories/scheduledActionsRepository.js';
+
+export type { InvitationDelivery };
 import { createInvitation, getInvitation, listByMatch, markReminderSent } from './repositories/matchAvailabilityRepository.js';
 import { listActiveMembers } from './repositories/teamMembersRepository.js';
 import { createSesClient, sendEmail } from './email/sesClient.js';
@@ -15,8 +17,19 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // SES sandbox in this account confirmed MaxSendRate: 1 request/second (ap-southeast-1).
 const SES_SEND_PACING_MS = 1100;
 
-/** `closesAt` overrides the normal deadline - for invitations a captain sent by hand after it had passed. */
-export async function sendInvitations(match: Match, closesAt?: DateTime): Promise<void> {
+/** Thrown when some players' invitations didn't go out; the rest did. */
+export class InvitationDeliveryError extends Error {
+  constructor(readonly delivery: InvitationDelivery) {
+    super(`Failed to send invitations to ${delivery.failed.length}/${delivery.total} player(s)`);
+    this.name = 'InvitationDeliveryError';
+  }
+}
+
+/**
+ * `closesAt` overrides the normal deadline - for invitations a captain sent by hand after it had passed.
+ * Resolves with who was invited; throws InvitationDeliveryError (carrying the same report) if anyone was missed.
+ */
+export async function sendInvitations(match: Match, closesAt?: DateTime): Promise<InvitationDelivery> {
   const config = loadConfig();
   const docClient = createDocumentClient();
   const sesClient = createSesClient();
@@ -27,7 +40,7 @@ export async function sendInvitations(match: Match, closesAt?: DateTime): Promis
   const deadlineLabel = deadline.toFormat('dd LLL yyyy HH:mm');
   const logoUrl = logoUrlFor(config.availabilityFrontendUrl);
 
-  const failures: string[] = [];
+  const failed: InvitationDelivery['failed'] = [];
 
   for (const member of members) {
     try {
@@ -77,15 +90,15 @@ export async function sendInvitations(match: Match, closesAt?: DateTime): Promis
         recipient: member.email,
         errorCategory: error instanceof Error ? error.message : 'unknown error',
       });
-      failures.push(member.email);
+      failed.push({ name: member.name, email: member.email });
     }
 
     await sleep(SES_SEND_PACING_MS);
   }
 
-  if (failures.length > 0) {
-    throw new Error(`Failed to send invitations to ${failures.length}/${members.length} player(s)`);
-  }
+  const delivery: InvitationDelivery = { sent: members.length - failed.length, total: members.length, failed };
+  if (failed.length > 0) throw new InvitationDeliveryError(delivery);
+  return delivery;
 }
 
 export async function sendReminders(match: Match): Promise<void> {

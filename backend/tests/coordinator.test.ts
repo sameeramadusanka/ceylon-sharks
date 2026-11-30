@@ -17,13 +17,15 @@ vi.mock('../src/time.js', () => ({
 const sendInvitationsMock = vi.fn();
 const sendRemindersMock = vi.fn();
 const closeAndSendSummaryMock = vi.fn();
-vi.mock('../src/notifications.js', () => ({
+vi.mock('../src/notifications.js', async (importOriginal) => ({
+  InvitationDeliveryError: (await importOriginal<typeof import('../src/notifications.js')>()).InvitationDeliveryError,
   sendInvitations: sendInvitationsMock,
   sendReminders: sendRemindersMock,
   closeAndSendSummary: closeAndSendSummaryMock,
 }));
 
 const { handler } = await import('../src/handlers/coordinator.js');
+const { InvitationDeliveryError } = await import('../src/notifications.js');
 
 const ENV = {
   TEAM_MEMBERS_TABLE: 'TeamMembers',
@@ -118,6 +120,31 @@ describe('coordinator handler', () => {
     expect(updateCalls).toHaveLength(2); // claim, then fail
     expect(updateCalls[1].args[0].input.ExpressionAttributeValues?.[':failed']).toBe('FAILED');
     expect(updateCalls[1].args[0].input.ExpressionAttributeValues?.[':err']).toBe('SES unavailable');
+  });
+
+  it('keeps who an invitation send reached on the completed action', async () => {
+    ddbMock.on(GetCommand).resolves({});
+    ddbMock.on(UpdateCommand).resolves({});
+    sendInvitationsMock.mockResolvedValue({ sent: 2, total: 2, failed: [] });
+
+    await invoke();
+
+    const complete = ddbMock.commandCalls(UpdateCommand)[1].args[0].input;
+    expect(complete.UpdateExpression).toContain('delivery = :delivery');
+    expect(complete.ExpressionAttributeValues?.[':delivery']).toEqual({ sent: 2, total: 2, failed: [] });
+  });
+
+  it('keeps who was missed on the failed action when only some invitations went out', async () => {
+    ddbMock.on(GetCommand).resolves({});
+    ddbMock.on(UpdateCommand).resolves({});
+    const delivery = { sent: 14, total: 15, failed: [{ name: 'Player B', email: 'b@example.com' }] };
+    sendInvitationsMock.mockRejectedValue(new InvitationDeliveryError(delivery));
+
+    await invoke();
+
+    const fail = ddbMock.commandCalls(UpdateCommand)[1].args[0].input;
+    expect(fail.ExpressionAttributeValues?.[':failed']).toBe('FAILED');
+    expect(fail.ExpressionAttributeValues?.[':delivery']).toEqual(delivery);
   });
 
   it('skips matches that are not due yet', async () => {

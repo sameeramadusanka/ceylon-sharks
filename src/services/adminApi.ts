@@ -294,6 +294,16 @@ export interface ScheduleInvitations {
   /** YYYY-MM-DD the daily job will send them by itself: when it's too early, or (with `sendable`) when sending now is optional. */
   automaticDate?: string;
   tooLate?: boolean;
+  /** sent / failed: how many players were invited, and who the latest attempt missed. Absent on older records. */
+  delivery?: InvitationDelivery;
+}
+
+export interface InvitationDelivery {
+  /** Players invited, counting ones invited on an earlier attempt. */
+  sent: number;
+  total: number;
+  /** Players the latest attempt couldn't email; sending again retries just these. */
+  failed: { name: string; email: string }[];
 }
 
 export interface ScheduleOverview {

@@ -25,7 +25,7 @@ const createSesClientMock = vi.fn();
 const sendEmailMock = vi.fn();
 vi.mock('../src/email/sesClient.js', () => ({ createSesClient: createSesClientMock, sendEmail: sendEmailMock }));
 
-const { sendInvitations, sendReminders, closeAndSendSummary } = await import('../src/notifications.js');
+const { sendInvitations, sendReminders, closeAndSendSummary, InvitationDeliveryError } = await import('../src/notifications.js');
 
 const CONFIG = {
   teamMembersTable: 'TeamMembers',
@@ -74,7 +74,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function invoke(fn: (match: typeof MATCH) => Promise<void> = sendInvitations) {
+async function invoke(fn: (match: typeof MATCH) => Promise<unknown> = sendInvitations) {
   const promise = fn(MATCH);
   promise.catch(() => undefined); // attach a handler immediately so advancing fake timers below never reports this as unhandled
   await vi.runAllTimersAsync();
@@ -132,6 +132,24 @@ describe('sendInvitations', () => {
     sendEmailMock.mockRejectedValueOnce(new Error('SES throttled')).mockResolvedValueOnce(undefined);
     await expect(invoke()).rejects.toThrow(/1\/2/);
     expect(createInvitationMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports who was invited when everyone was', async () => {
+    await expect(invoke()).resolves.toEqual({ sent: 2, total: 2, failed: [] });
+  });
+
+  it('names the players it missed, counting ones invited on an earlier attempt as sent', async () => {
+    getInvitationMock.mockImplementation(async (_doc: unknown, _table: unknown, _matchId: unknown, email: string) =>
+      email === 'a@example.com' ? { matchId: 'match-1' } : null,
+    );
+    sendEmailMock.mockRejectedValueOnce(new Error('MessageRejected: Email address is not verified'));
+    const error = await invoke().catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(InvitationDeliveryError);
+    expect((error as InstanceType<typeof InvitationDeliveryError>).delivery).toEqual({
+      sent: 1,
+      total: 2,
+      failed: [{ name: 'Player B', email: 'b@example.com' }],
+    });
   });
 });
 

@@ -4,6 +4,16 @@ import { DynamoDBDocumentClient, GetCommand, ScanCommand, UpdateCommand } from '
 export type ActionType = 'INVITATION' | 'REMINDER' | 'CLOSURE';
 export type ActionStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 
+/** Who a match's invitations reached, kept on its INVITATION action so the admin Schedule tab can show it. */
+export interface InvitationDelivery {
+  /** Active players invited to this match, counting ones invited on an earlier attempt. */
+  sent: number;
+  /** Active players at the time of the send. */
+  total: number;
+  /** Players the email couldn't be sent to on the latest attempt; a retry sends to just these. */
+  failed: Array<{ name: string; email: string }>;
+}
+
 export function createDocumentClient(): DynamoDBDocumentClient {
   return DynamoDBDocumentClient.from(new DynamoDBClient({}));
 }
@@ -57,14 +67,17 @@ export async function markActionCompleted(
   tableName: string,
   actionType: ActionType,
   matchId: string,
+  delivery?: InvitationDelivery,
 ): Promise<void> {
+  const values: Record<string, unknown> = { ':completed': 'COMPLETED' satisfies ActionStatus, ':now': new Date().toISOString() };
+  if (delivery) values[':delivery'] = delivery;
   await docClient.send(
     new UpdateCommand({
       TableName: tableName,
       Key: { actionId: toActionId(actionType, matchId) },
-      UpdateExpression: 'SET #status = :completed, completedAt = :now',
+      UpdateExpression: `SET #status = :completed, completedAt = :now${delivery ? ', delivery = :delivery' : ''}`,
       ExpressionAttributeNames: { '#status': 'status' },
-      ExpressionAttributeValues: { ':completed': 'COMPLETED' satisfies ActionStatus, ':now': new Date().toISOString() },
+      ExpressionAttributeValues: values,
     }),
   );
 }
@@ -75,14 +88,18 @@ export async function markActionFailed(
   actionType: ActionType,
   matchId: string,
   sanitizedErrorSummary: string,
+  delivery?: InvitationDelivery,
 ): Promise<void> {
+  // Without a report (the send failed before reaching anyone) an older one is removed, so it can't be shown as current.
+  const values: Record<string, unknown> = { ':failed': 'FAILED' satisfies ActionStatus, ':err': sanitizedErrorSummary, ':one': 1 };
+  if (delivery) values[':delivery'] = delivery;
   await docClient.send(
     new UpdateCommand({
       TableName: tableName,
       Key: { actionId: toActionId(actionType, matchId) },
-      UpdateExpression: 'SET #status = :failed, lastError = :err ADD attemptCount :one',
+      UpdateExpression: `SET #status = :failed, lastError = :err${delivery ? ', delivery = :delivery' : ''} ADD attemptCount :one${delivery ? '' : ' REMOVE delivery'}`,
       ExpressionAttributeNames: { '#status': 'status' },
-      ExpressionAttributeValues: { ':failed': 'FAILED' satisfies ActionStatus, ':err': sanitizedErrorSummary, ':one': 1 },
+      ExpressionAttributeValues: values,
     }),
   );
 }
@@ -104,6 +121,8 @@ export interface ActionRecord {
   closesAt?: string;
   match?: ManualInvitationMatch;
   requestedBy?: string;
+  /** INVITATION only: who the latest attempt reached. Absent on records from before this was kept. */
+  delivery?: InvitationDelivery;
 }
 
 export async function getAction(
@@ -115,7 +134,13 @@ export async function getAction(
   const result = await docClient.send(new GetCommand({ TableName: tableName, Key: { actionId: toActionId(actionType, matchId) } }));
   const item = result.Item;
   if (!item?.status) return null;
-  return { status: item.status as ActionStatus, closesAt: item.closesAt as string | undefined, match: item.match as ManualInvitationMatch | undefined, requestedBy: item.requestedBy as string | undefined };
+  return {
+    status: item.status as ActionStatus,
+    closesAt: item.closesAt as string | undefined,
+    match: item.match as ManualInvitationMatch | undefined,
+    requestedBy: item.requestedBy as string | undefined,
+    delivery: item.delivery as InvitationDelivery | undefined,
+  };
 }
 
 /**
