@@ -409,6 +409,63 @@
   margin-top: 10px;
 }
 
+/* "Copy for WhatsApp": the saved squad as a ready-to-paste message */
+.ad-squad-share {
+  border: 1px solid rgba(248, 249, 247, 0.12);
+  border-radius: 4px;
+  margin-top: 24px;
+  padding: 16px;
+}
+
+.ad-squad-share__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ad-squad-share__label {
+  color: var(--ad-muted);
+  font-family: var(--ad-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ad-button--secondary {
+  background: transparent;
+  border: 1px solid var(--ad-amber);
+  color: var(--ad-amber);
+  padding: 10px 16px;
+  width: auto;
+}
+
+.ad-squad-share__preview {
+  background: var(--ad-ink);
+  border-radius: 4px;
+  color: var(--ad-paper);
+  font-family: var(--ad-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: 12px 14px;
+  user-select: all;
+  white-space: pre-wrap;
+}
+
+.ad-squad-share__note {
+  color: var(--ad-muted);
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+.ad-squad-share__note--error {
+  color: var(--ad-red);
+}
+
 @media (max-width: 480px) {
   .ad-page {
     padding: 28px 16px;
