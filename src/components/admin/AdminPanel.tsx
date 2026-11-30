@@ -70,6 +70,41 @@ function sameSelection(a: Set<string>, b: Set<string>): boolean {
   return a.size === b.size && [...a].every((email) => b.has(email));
 }
 
+/** "2026-12-05" -> "Sat 5 Dec 2026" (as written, whatever the viewer's time zone). */
+function displayMatchDate(date: string): string {
+  const parsed = new Date(`${date}T00:00:00`);
+  return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '');
+}
+
+/** The saved squad as a WhatsApp message: *bold* heading, match details, then a numbered A-Z list. */
+function squadMessageText(match: MatchDetail): string {
+  const names = match.players
+    .filter((player) => player.selected)
+    .map((player) => player.playerName)
+    .sort((a, b) => a.localeCompare(b));
+  const details = [displayMatchDate(match.matchDate), match.time, match.ground].filter(Boolean).join(' · ');
+  return [`*Ceylon Sharks squad vs ${match.opponent}*`, `${match.competition} · ${details}`, '', ...names.map((name, index) => `${index + 1}. ${name}`)].join('\n');
+}
+
+/** Clipboard API where allowed; otherwise the old select-and-copy, e.g. on older phones. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand('copy');
+    area.remove();
+    return copied;
+  }
+}
+
 function savedSelection(detail: MatchDetail): Set<string> {
   return new Set(detail.players.filter((player) => player.selected).map((player) => player.playerEmail));
 }
@@ -130,6 +165,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
   const [squadSelection, setSquadSelection] = useState<Set<string>>(new Set());
   const [savingSquad, setSavingSquad] = useState(false);
   const [squadMessage, setSquadMessage] = useState('');
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [canPublishPotw, setCanPublishPotw] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState('');
@@ -227,6 +263,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
       setSelectedMatch(detail);
       setSquadSelection(savedSelection(detail));
       setSquadMessage('');
+      setCopyStatus('idle');
       // The list row gets the same fresh counts, so going back doesn't show older ones.
       setMatches((current) => withFreshCounts(current, [detail]));
       setRefreshedAt(new Date());
@@ -340,6 +377,11 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
     </li>
   );
 
+  async function copySquad() {
+    if (!selectedMatch) return;
+    setCopyStatus((await copyText(squadMessageText(selectedMatch))) ? 'copied' : 'failed');
+  }
+
   function backToMatches() {
     setSelectedMatch(null);
     setPhase('matches');
@@ -358,6 +400,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
     if (!session || !selectedMatch) return;
     setSavingSquad(true);
     setSquadMessage('');
+    setCopyStatus('idle');
     try {
       const result = await saveTeamSelection(session.token, selectedMatch.matchId, Array.from(squadSelection));
       setSelectedMatch({
@@ -632,6 +675,21 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
                     {squadMessage}
                   </p>
                 )}
+              </div>
+            )}
+
+            {/* Copies the saved squad (not unsaved ticks), so what's posted matches who was notified. */}
+            {selectedMatch.players.some((player) => player.selected) && (
+              <div className="ad-squad-share">
+                <div className="ad-squad-share__head">
+                  <span className="ad-squad-share__label">WhatsApp message</span>
+                  <button type="button" className="ad-button ad-button--secondary" onClick={copySquad} disabled={!sameSelection(squadSelection, savedSelection(selectedMatch))}>
+                    {copyStatus === 'copied' ? 'Copied ✓' : 'Copy for WhatsApp'}
+                  </button>
+                </div>
+                <pre className="ad-squad-share__preview">{squadMessageText(selectedMatch)}</pre>
+                {!sameSelection(squadSelection, savedSelection(selectedMatch)) && <p className="ad-squad-share__note">Save the squad first to copy the new one.</p>}
+                {copyStatus === 'failed' && <p className="ad-squad-share__note ad-squad-share__note--error">Couldn't copy. Select the message above and copy it by hand.</p>}
               </div>
             )}
           </>
