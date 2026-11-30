@@ -228,6 +228,29 @@
   display: block;
 }
 
+/* Refresh for matches still being tracked (Matches list and match page) */
+.ad-refresh {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: -12px 0 20px;
+}
+
+.ad-refresh .ad-link-button {
+  margin-top: 0;
+  padding: 0;
+}
+
+.ad-refresh__time {
+  color: var(--ad-muted);
+  font-size: 12px;
+}
+
+.ad-refresh__error {
+  color: var(--ad-red);
+}
+
 .ad-status {
   color: var(--ad-muted);
   font-family: var(--ad-mono);
