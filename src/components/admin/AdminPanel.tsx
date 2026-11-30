@@ -298,7 +298,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
         {refreshing ? 'Refreshing…' : 'Refresh'}
       </button>
       <span className="ad-refresh__time" role="status">
-        {refreshError ? <span className="ad-refresh__error">{refreshError}</span> : refreshedAt ? `Updated ${displayTime(refreshedAt)}` : ''}
+        {refreshError ? <span className="ad-refresh__error">{refreshError}</span> : refreshedAt ? `Last Updated ${displayTime(refreshedAt)}` : ''}
       </span>
     </div>
   );
