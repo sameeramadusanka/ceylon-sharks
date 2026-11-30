@@ -678,8 +678,8 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
               </div>
             )}
 
-            {/* Copies the saved squad (not unsaved ticks), so what's posted matches who was notified. */}
-            {selectedMatch.players.some((player) => player.selected) && (
+            {/* Captain only, like squad selection. Copies the saved squad (not unsaved ticks), so what's posted matches who was notified. */}
+            {selectedMatch.canSelectTeam && selectedMatch.players.some((player) => player.selected) && (
               <div className="ad-squad-share">
                 <div className="ad-squad-share__head">
                   <span className="ad-squad-share__label">WhatsApp message</span>
