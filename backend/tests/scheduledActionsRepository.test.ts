@@ -77,6 +77,12 @@ describe('markActionCompleted / markActionFailed', () => {
     const call = ddbMock.commandCalls(UpdateCommand)[0].args[0].input;
     expect(call.ExpressionAttributeValues?.[':err']).toBe('SES send failed');
   });
+
+  it('drops an older delivery report when a failure comes without one', async () => {
+    ddbMock.on(UpdateCommand).resolves({});
+    await markActionFailed(ddbMock as unknown as DynamoDBDocumentClient, TABLE, 'INVITATION', 'match-1', 'no members');
+    expect(ddbMock.commandCalls(UpdateCommand)[0].args[0].input.UpdateExpression).toContain('REMOVE delivery');
+  });
 });
 
 describe('getActionStatus', () => {

@@ -14,11 +14,15 @@ import {
   markActionCompleted,
   markActionFailed,
   type ActionType,
+  type InvitationDelivery,
   type ManualInvitationMatch,
 } from '../repositories/scheduledActionsRepository.js';
-import { sendInvitations, sendReminders, closeAndSendSummary } from '../notifications.js';
+import { sendInvitations, sendReminders, closeAndSendSummary, InvitationDeliveryError } from '../notifications.js';
 
-const ACTION_HANDLERS: Record<ActionType, (match: Match) => Promise<void>> = {
+/** An invitation send resolves with who it reached; reminders and closures with nothing. */
+type ActionOutcome = InvitationDelivery | void;
+
+const ACTION_HANDLERS: Record<ActionType, (match: Match) => Promise<ActionOutcome>> = {
   INVITATION: (match) => sendInvitations(match),
   REMINDER: sendReminders,
   CLOSURE: closeAndSendSummary,
@@ -55,14 +59,15 @@ type Config = ReturnType<typeof loadConfig>;
 type DocClient = ReturnType<typeof createDocumentClient>;
 
 /** Runs an action this run has already claimed, and records whether it worked. */
-async function runClaimed(docClient: DocClient, config: Config, actionType: ActionType, matchId: string, send: () => Promise<void>, note: string): Promise<void> {
+async function runClaimed(docClient: DocClient, config: Config, actionType: ActionType, matchId: string, send: () => Promise<ActionOutcome>, note: string): Promise<void> {
   try {
-    await send();
-    await markActionCompleted(docClient, config.scheduledActionsTable, actionType, matchId);
+    const delivery = await send();
+    await markActionCompleted(docClient, config.scheduledActionsTable, actionType, matchId, delivery || undefined);
     logger.info('action completed', { matchId, actionType, result: note });
   } catch (error) {
     const summary = error instanceof Error ? error.message : 'unknown error';
-    await markActionFailed(docClient, config.scheduledActionsTable, actionType, matchId, summary);
+    const delivery = error instanceof InvitationDeliveryError ? error.delivery : undefined;
+    await markActionFailed(docClient, config.scheduledActionsTable, actionType, matchId, summary, delivery);
     logger.error('action failed', { matchId, actionType, errorCategory: summary });
   }
 }

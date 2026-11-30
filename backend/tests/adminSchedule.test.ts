@@ -241,6 +241,13 @@ describe('sending availability invitations by hand', () => {
     expect(invitationsOf((await invoke('GET')).body)[0]).toEqual({ status: 'sent', sendable: false, closesAt: '2026-12-04T23:59:00.000+08:00' });
   });
 
+  it('shows how many players were invited and who was missed', async () => {
+    now('2026-12-03T10:00:00+08:00');
+    const delivery = { sent: 14, total: 15, failed: [{ name: 'Player B', email: 'b@example.com' }] };
+    actions[`INVITATION#${tigersId()}`] = { status: 'FAILED', delivery };
+    expect(invitationsOf((await invoke('GET')).body)[0]).toEqual({ status: 'failed', sendable: true, closesAt: '2026-12-04T23:59:00.000+08:00', delivery });
+  });
+
   it('claims the invitation, starts the coordinator and commits nothing', async () => {
     now('2026-12-03T10:00:00+08:00');
     const { status, body } = await invoke('POST', { action: 'invite', season: SEASON, key: tigers });

@@ -1002,6 +1002,21 @@
   color: var(--ad-green);
 }
 
+.ad-schedule-invite--partial {
+  color: var(--ad-amber);
+}
+
+.ad-schedule-invite__failed {
+  margin: 2px 0 4px;
+  padding-left: 18px;
+  color: var(--ad-paper);
+}
+
+.ad-schedule-invite__email {
+  color: var(--ad-muted);
+  overflow-wrap: anywhere;
+}
+
 /* Uploads tab */
 .ad-upload-add {
   display: block;
