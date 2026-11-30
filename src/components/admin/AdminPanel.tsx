@@ -45,6 +45,38 @@ function sortPlayersByStatus(players: MatchDetail['players']): MatchDetail['play
   return [...players].sort((a, b) => PLAYER_SORT_ORDER[a.availability] - PLAYER_SORT_ORDER[b.availability] || a.playerName.localeCompare(b.playerName));
 }
 
+/** Today in the browser's time zone, YYYY-MM-DD (same as the Schedule tab). */
+function todayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+/** Still being tracked: match day or later. Past matches' availability doesn't change, so Refresh leaves them alone. */
+function isActiveMatch(match: Pick<MatchListItem, 'matchDate'>): boolean {
+  return match.matchDate >= todayIso();
+}
+
+/** Puts fresh per-match figures into the list, keeping its order and leaving every other match as it was. */
+function withFreshCounts(list: MatchListItem[], details: MatchDetail[]): MatchListItem[] {
+  const fresh = new Map(details.map((detail) => [detail.matchId, detail]));
+  return list.map((match) => {
+    const detail = fresh.get(match.matchId);
+    return detail ? { ...match, counts: detail.counts, totalInvited: detail.players.length } : match;
+  });
+}
+
+function sameSelection(a: Set<string>, b: Set<string>): boolean {
+  return a.size === b.size && [...a].every((email) => b.has(email));
+}
+
+function savedSelection(detail: MatchDetail): Set<string> {
+  return new Set(detail.players.filter((player) => player.selected).map((player) => player.playerEmail));
+}
+
+function displayTime(date: Date): string {
+  return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
 function loadStoredSession(): Session | null {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -85,6 +117,9 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
   const [savingSquad, setSavingSquad] = useState(false);
   const [squadMessage, setSquadMessage] = useState('');
   const [canPublishPotw, setCanPublishPotw] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState('');
+  const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
 
   useEffect(() => {
     if (phase !== 'signed-out') return;
@@ -106,6 +141,8 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
     try {
       const result = await fetchMatches(activeSession.token);
       setMatches(result.matches);
+      setRefreshedAt(new Date());
+      setRefreshError('');
       setCanPublishPotw(result.canPublishPlayerOfTheWeek);
       // ?tab=uploads (the CricClubs extension's "Send to Ceylon Sharks") opens the Uploads tab after sign-in.
       const wantsUploads = new URLSearchParams(window.location.search).get('tab') === 'uploads';
@@ -173,8 +210,12 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
     try {
       const detail = await fetchMatchDetail(session.token, matchId);
       setSelectedMatch(detail);
-      setSquadSelection(new Set(detail.players.filter((player) => player.selected).map((player) => player.playerEmail)));
+      setSquadSelection(savedSelection(detail));
       setSquadMessage('');
+      // The list row gets the same fresh counts, so going back doesn't show older ones.
+      setMatches((current) => withFreshCounts(current, [detail]));
+      setRefreshedAt(new Date());
+      setRefreshError('');
       setPhase('detail');
     } catch (error) {
       const apiError = error as AdminApiError;
@@ -189,6 +230,63 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
       setPhase('error');
     }
   }
+
+  function refreshFailed(error: unknown) {
+    const apiError = error as AdminApiError;
+    if (apiError.status === 401) {
+      expireSession();
+      return;
+    }
+    setRefreshError(apiError.message);
+  }
+
+  /** Matches list: re-reads only the matches still being tracked, one small request each. */
+  async function refreshActiveMatches() {
+    if (!session || refreshing) return;
+    const active = matches.filter(isActiveMatch);
+    if (active.length === 0) return;
+    setRefreshing(true);
+    setRefreshError('');
+    try {
+      const details = await Promise.all(active.map((match) => fetchMatchDetail(session.token, match.matchId)));
+      setMatches((current) => withFreshCounts(current, details));
+      setRefreshedAt(new Date());
+    } catch (error) {
+      refreshFailed(error);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  /** Match page: re-reads its players. Unsaved squad ticks are kept; otherwise the squad follows what's saved. */
+  async function refreshSelectedMatch() {
+    if (!session || !selectedMatch || refreshing) return;
+    setRefreshing(true);
+    setRefreshError('');
+    try {
+      const detail = await fetchMatchDetail(session.token, selectedMatch.matchId);
+      const untouched = sameSelection(squadSelection, savedSelection(selectedMatch));
+      setSelectedMatch(detail);
+      if (untouched) setSquadSelection(savedSelection(detail));
+      setMatches((current) => withFreshCounts(current, [detail]));
+      setRefreshedAt(new Date());
+    } catch (error) {
+      refreshFailed(error);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  const renderRefresh = (onRefresh: () => void) => (
+    <div className="ad-refresh">
+      <button type="button" className="ad-link-button" onClick={onRefresh} disabled={refreshing}>
+        {refreshing ? 'Refreshing…' : 'Refresh'}
+      </button>
+      <span className="ad-refresh__time" role="status">
+        {refreshError ? <span className="ad-refresh__error">{refreshError}</span> : refreshedAt ? `Updated ${displayTime(refreshedAt)}` : ''}
+      </span>
+    </div>
+  );
 
   function backToMatches() {
     setSelectedMatch(null);
@@ -379,6 +477,7 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
           <>
             <h1 className="ad-title">Matches</h1>
             <p className="ad-subtitle">Signed in as {session?.email}</p>
+            {matches.some(isActiveMatch) && renderRefresh(refreshActiveMatches)}
             {matches.length === 0 ? (
               <p className="ad-empty">No matches yet.</p>
             ) : (
@@ -425,6 +524,7 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
               {selectedMatch.time ? ` · ${selectedMatch.time}` : ''}
               {selectedMatch.ground ? ` · ${selectedMatch.ground}` : ''}
             </p>
+            {isActiveMatch(selectedMatch) && renderRefresh(refreshSelectedMatch)}
 
             <div className="ad-chip-row ad-chip-row--summary">
               {STATUS_ORDER.map((status) => (
