@@ -637,6 +637,8 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
           </>
         )}
       </div>
+      {/* Same wording as the main site's footer; the year follows the calendar. */}
+      <footer className="ad-footer">© {new Date().getFullYear()} CEYLON SHARKS</footer>
     </div>
   );
 }

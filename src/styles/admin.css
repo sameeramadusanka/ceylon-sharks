@@ -38,6 +38,15 @@
   max-width: 760px;
 }
 
+.ad-footer {
+  color: var(--ad-muted);
+  font-family: var(--ad-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  margin-top: 24px;
+  text-align: center;
+}
+
 .ad-header {
   align-items: center;
   display: flex;
