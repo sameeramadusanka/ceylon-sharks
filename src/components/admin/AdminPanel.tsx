@@ -288,6 +288,31 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
     </div>
   );
 
+  // Like the Schedule tab: upcoming (from match day on) soonest first, completed newest first.
+  const upcomingMatches = matches.filter(isActiveMatch).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
+  const completedMatches = matches.filter((match) => !isActiveMatch(match)).sort((a, b) => b.matchDate.localeCompare(a.matchDate));
+
+  const renderMatchRow = (match: MatchListItem) => (
+    <li key={match.matchId}>
+      <button type="button" className="ad-match-row" onClick={() => openMatch(match.matchId)}>
+        <div className="ad-match-row__main">
+          <span className="ad-match-row__opponent">vs {match.opponent}</span>
+          <span className="ad-match-row__meta">
+            {match.matchDate}
+            {match.ground ? ` · ${match.ground}` : ''}
+          </span>
+        </div>
+        <div className="ad-chip-row">
+          {STATUS_ORDER.map((status) => (
+            <span key={status} className={`ad-chip ad-chip--${status.toLowerCase()}`}>
+              {match.counts[status]}
+            </span>
+          ))}
+        </div>
+      </button>
+    </li>
+  );
+
   function backToMatches() {
     setSelectedMatch(null);
     setPhase('matches');
@@ -477,32 +502,24 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
           <>
             <h1 className="ad-title">Matches</h1>
             <p className="ad-subtitle">Signed in as {session?.email}</p>
-            {matches.some(isActiveMatch) && renderRefresh(refreshActiveMatches)}
+            {upcomingMatches.length > 0 && renderRefresh(refreshActiveMatches)}
             {matches.length === 0 ? (
               <p className="ad-empty">No matches yet.</p>
             ) : (
-              <ul className="ad-match-list">
-                {matches.map((match) => (
-                  <li key={match.matchId}>
-                    <button type="button" className="ad-match-row" onClick={() => openMatch(match.matchId)}>
-                      <div className="ad-match-row__main">
-                        <span className="ad-match-row__opponent">vs {match.opponent}</span>
-                        <span className="ad-match-row__meta">
-                          {match.matchDate}
-                          {match.ground ? ` · ${match.ground}` : ''}
-                        </span>
-                      </div>
-                      <div className="ad-chip-row">
-                        {STATUS_ORDER.map((status) => (
-                          <span key={status} className={`ad-chip ad-chip--${status.toLowerCase()}`}>
-                            {match.counts[status]}
-                          </span>
-                        ))}
-                      </div>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <section className="ad-schedule-section">
+                  <h2 className="ad-schedule-section__title">
+                    Upcoming <span>({upcomingMatches.length})</span>
+                  </h2>
+                  {upcomingMatches.length === 0 ? <p className="ad-empty">No upcoming matches.</p> : <ul className="ad-match-list">{upcomingMatches.map(renderMatchRow)}</ul>}
+                </section>
+                <section className="ad-schedule-section">
+                  <h2 className="ad-schedule-section__title">
+                    Completed <span>({completedMatches.length})</span>
+                  </h2>
+                  {completedMatches.length === 0 ? <p className="ad-empty">No completed matches yet.</p> : <ul className="ad-match-list">{completedMatches.map(renderMatchRow)}</ul>}
+                </section>
+              </>
             )}
           </>
         )}
