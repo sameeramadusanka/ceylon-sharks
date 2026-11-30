@@ -12,6 +12,7 @@ import {
 } from '../../services/adminApi';
 import type { AdminPotwData } from '../../lib/playerOfTheWeekAdminData';
 import type { AdminSitePhotosData } from '../../lib/sitePhotosAdminData';
+import type { AdminMatchSeasons } from '../../lib/adminMatchSeasons';
 import PlayerOfTheWeekPublisher from './PlayerOfTheWeekPublisher';
 import ScheduleManager from './ScheduleManager';
 import UploadsManager from './UploadsManager';
@@ -101,9 +102,22 @@ interface AdminPanelProps {
   potwData: AdminPotwData;
   /** Build-time thumbnails and season squads for the Site photos tab. */
   photosData: AdminSitePhotosData;
+  /** Build-time season of each availability match, for the season picker. */
+  matchSeasons: AdminMatchSeasons;
 }
 
-export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
+/** Picker value for matches that aren't in any schedule file (shown only when there are some). */
+const OTHER_SEASON = 'OTHER';
+
+const seasonLabel = (season: string) =>
+  season === OTHER_SEASON
+    ? 'Other matches'
+    : season
+        .split('_')
+        .map((part) => (/^\d+$/.test(part) ? part : part.charAt(0) + part.slice(1).toLowerCase()))
+        .join(' ');
+
+export default function AdminPanel({ potwData, photosData, matchSeasons }: AdminPanelProps) {
   const [phase, setPhase] = useState<Phase>('email');
   const [session, setSession] = useState<Session | null>(null);
   const [emailInput, setEmailInput] = useState('');
@@ -120,6 +134,7 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState('');
   const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
+  const [selectedSeason, setSelectedSeason] = useState('');
 
   useEffect(() => {
     if (phase !== 'signed-out') return;
@@ -240,10 +255,10 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
     setRefreshError(apiError.message);
   }
 
-  /** Matches list: re-reads only the matches still being tracked, one small request each. */
+  /** Matches list: re-reads only the selected season's upcoming matches, one small request each. */
   async function refreshActiveMatches() {
     if (!session || refreshing) return;
-    const active = matches.filter(isActiveMatch);
+    const active = upcomingMatches;
     if (active.length === 0) return;
     setRefreshing(true);
     setRefreshError('');
@@ -288,9 +303,21 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
     </div>
   );
 
+  // The schedule file's match ID first; failing that (a fixture changed after it was invited), the season whose dates cover it.
+  const seasonOf = (match: MatchListItem): string =>
+    matchSeasons.matchSeasons[match.matchId] ??
+    matchSeasons.seasons.find((season) => season.firstDate <= match.matchDate && match.matchDate <= season.lastDate)?.season ??
+    OTHER_SEASON;
+  const seasonOptions = [...matchSeasons.seasons.map((season) => season.season), ...(matches.some((match) => seasonOf(match) === OTHER_SEASON) ? [OTHER_SEASON] : [])];
+  // Until one is picked: the season of the next upcoming match, else the newest season that has matches, else the newest.
+  const nextMatch = matches.filter(isActiveMatch).sort((a, b) => a.matchDate.localeCompare(b.matchDate))[0];
+  const defaultSeason = (nextMatch && seasonOf(nextMatch)) ?? seasonOptions.find((season) => matches.some((match) => seasonOf(match) === season)) ?? seasonOptions[0] ?? '';
+  const season = seasonOptions.includes(selectedSeason) ? selectedSeason : defaultSeason;
+  const seasonMatches = matches.filter((match) => seasonOf(match) === season);
+
   // Like the Schedule tab: upcoming (from match day on) soonest first, completed newest first.
-  const upcomingMatches = matches.filter(isActiveMatch).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
-  const completedMatches = matches.filter((match) => !isActiveMatch(match)).sort((a, b) => b.matchDate.localeCompare(a.matchDate));
+  const upcomingMatches = seasonMatches.filter(isActiveMatch).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
+  const completedMatches = seasonMatches.filter((match) => !isActiveMatch(match)).sort((a, b) => b.matchDate.localeCompare(a.matchDate));
 
   const renderMatchRow = (match: MatchListItem) => (
     <li key={match.matchId}>
@@ -502,9 +529,21 @@ export default function AdminPanel({ potwData, photosData }: AdminPanelProps) {
           <>
             <h1 className="ad-title">Matches</h1>
             <p className="ad-subtitle">Signed in as {session?.email}</p>
+            {seasonOptions.length > 1 && (
+              <div className="ad-field">
+                <label htmlFor="ad-matches-season">Season</label>
+                <select id="ad-matches-season" value={season} onChange={(event) => setSelectedSeason(event.target.value)}>
+                  {seasonOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {seasonLabel(option)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             {upcomingMatches.length > 0 && renderRefresh(refreshActiveMatches)}
-            {matches.length === 0 ? (
-              <p className="ad-empty">No matches yet.</p>
+            {seasonMatches.length === 0 ? (
+              <p className="ad-empty">{matches.length === 0 ? 'No matches yet.' : 'No availability invitations for this season yet.'}</p>
             ) : (
               <>
                 <section className="ad-schedule-section">

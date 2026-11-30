@@ -2,12 +2,15 @@
 import AdminPanel from '../../components/admin/AdminPanel';
 import { loadPlayerOfTheWeekAdminData } from '../../lib/playerOfTheWeekAdminData';
 import { loadSitePhotosAdminData } from '../../lib/sitePhotosAdminData';
+import { loadAdminMatchSeasons } from '../../lib/adminMatchSeasons';
 import '../../styles/admin.css';
 
 // Scorecards + squads, read at build time, so the Player of the Week form can prefill figures without a backend call.
 const potwData = loadPlayerOfTheWeekAdminData();
 // Thumbnails of the current banner, Our Story and player photos, plus season squads, for the Site photos tab.
 const photosData = await loadSitePhotosAdminData();
+// Which season each availability match belongs to, from the schedule files, for the Availability tab's season picker.
+const matchSeasons = loadAdminMatchSeasons();
 ---
 
 <!doctype html>
@@ -20,6 +23,6 @@ const photosData = await loadSitePhotosAdminData();
     <title>Admin | Ceylon Sharks</title>
   </head>
   <body>
-    <AdminPanel client:load potwData={potwData} photosData={photosData} />
+    <AdminPanel client:load potwData={potwData} photosData={photosData} matchSeasons={matchSeasons} />
   </body>
 </html>
