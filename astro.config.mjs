@@ -4,8 +4,15 @@ import react from '@astrojs/react';
 // The availability/admin backend the admin and availability pages call (see src/services/*Api.ts).
 const API_ORIGIN = (process.env.PUBLIC_AVAILABILITY_API_BASE_URL || 'https://1hybk78wc9.execute-api.ap-southeast-1.amazonaws.com').replace(/\/+$/, '');
 
-// Google Analytics 4 (GoogleAnalytics.astro), per Google's CSP guidance for gtag.js.
-const GOOGLE_ANALYTICS = ['https://*.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com'];
+// Google Analytics 4 (GoogleAnalytics.astro), per Google's CSP guidance for gtag.js. A wildcard
+// only matches subdomains, so the bare hosts are listed too: gtag.js sends page views to
+// https://analytics.google.com/g/collect.
+const GOOGLE_ANALYTICS = [
+  'https://*.googletagmanager.com',
+  'https://*.google-analytics.com',
+  'https://analytics.google.com',
+  'https://*.analytics.google.com',
+];
 
 export default defineConfig({
   integrations: [react()],
