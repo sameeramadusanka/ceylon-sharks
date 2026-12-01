@@ -1,4 +1,5 @@
-import { DynamoDBDocumentClient, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { mockClient } from 'aws-sdk-client-mock';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { extractBearerToken, resolveAdminSession } from '../src/adminAuth.js';
@@ -73,5 +74,44 @@ describe('resolveAdminSession', () => {
     ddbMock.on(GetCommand, { TableName: 'AdminAllowlist' }).resolves({ Item: { email: 'admin@example.com' } });
     expect(await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, 'Bearer sometoken')).toEqual({ email: 'admin@example.com' });
     expect(ddbMock.commandCalls(GetCommand, { TableName: 'AdminAllowlist', Key: { email: 'admin@example.com' } })).toHaveLength(1);
+  });
+
+  describe('last active time', () => {
+    const signedIn = (allowlistItem: Record<string, unknown>) => {
+      ddbMock.on(GetCommand, { TableName: SESSIONS_TABLE }).resolves({
+        Item: { sessionTokenHash: hashToken('sometoken'), email: 'admin@example.com', expiresAt: Math.floor(Date.now() / 1000) + 3600 },
+      });
+      ddbMock.on(GetCommand, { TableName: 'AdminAllowlist' }).resolves({ Item: allowlistItem });
+    };
+    const resolve = () => resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, 'Bearer sometoken');
+
+    it('records it when there is none yet, only on a row that still exists', async () => {
+      signedIn({ email: 'admin@example.com' });
+      ddbMock.on(UpdateCommand).resolves({});
+      await resolve();
+      const update = ddbMock.commandCalls(UpdateCommand)[0].args[0].input;
+      expect(update).toMatchObject({ TableName: 'AdminAllowlist', Key: { email: 'admin@example.com' }, UpdateExpression: 'SET lastAccessedAt = :now' });
+      expect(update.ConditionExpression).toContain('attribute_exists(email)');
+      expect(Date.parse(update.ExpressionAttributeValues?.[':now'])).toBeGreaterThan(Date.now() - 5000);
+    });
+
+    it('records it again once it is 15 minutes old, but not before', async () => {
+      signedIn({ email: 'admin@example.com', lastAccessedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString() });
+      await resolve();
+      expect(ddbMock.commandCalls(UpdateCommand)).toHaveLength(0);
+
+      signedIn({ email: 'admin@example.com', lastAccessedAt: new Date(Date.now() - 16 * 60 * 1000).toISOString() });
+      ddbMock.on(UpdateCommand).resolves({});
+      await resolve();
+      expect(ddbMock.commandCalls(UpdateCommand)).toHaveLength(1);
+    });
+
+    it('never stops the request when recording fails or the row has just gone', async () => {
+      signedIn({ email: 'admin@example.com' });
+      ddbMock.on(UpdateCommand).rejects(new Error('throttled'));
+      expect(await resolve()).toEqual({ email: 'admin@example.com' });
+      ddbMock.on(UpdateCommand).rejects(new ConditionalCheckFailedException({ message: 'gone', $metadata: {} }));
+      expect(await resolve()).toEqual({ email: 'admin@example.com' });
+    });
   });
 });

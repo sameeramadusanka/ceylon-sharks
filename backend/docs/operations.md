@@ -341,9 +341,13 @@ manages it - `GET`/`POST /admin/access`, `AdminAccessFunction`:
 - **Remove** deletes the row. Every admin request checks the allowlist
   (`resolveAdminSession`), so a removed admin is signed out on their next
   click rather than when their 14-day session runs out.
+- Each row shows when that person last used the panel. `resolveAdminSession`
+  writes `lastAccessedAt` on their allowlist row at most every 15 minutes
+  (best effort, and only to a row that still exists), so it can be up to
+  15 minutes behind and is blank until someone next uses the panel.
 - The people in the deploy settings, and you, can't be removed from the tab.
-  An added admin who later becomes inactive in `TeamMembers` keeps access,
-  flagged "No longer an active player", until someone removes them.
+  An added admin who later becomes inactive in `TeamMembers` keeps access
+  until someone removes them in the tab.
 
 To bootstrap or fix it by hand (e.g. the very first publisher):
 

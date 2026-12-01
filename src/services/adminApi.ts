@@ -448,6 +448,8 @@ export interface AccessAdmin {
   /** Who added them in the Access tab, and when (ISO); absent on people added before it existed. */
   addedBy?: string;
   addedAt?: string;
+  /** Last time they used the admin panel (ISO, to within 15 minutes); absent until they next do. */
+  lastAccessedAt?: string;
   /** False once they're no longer an active squad player. */
   activePlayer: boolean;
 }

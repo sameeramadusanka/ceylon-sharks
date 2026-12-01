@@ -84,7 +84,8 @@ let actions: Record<string, Record<string, unknown>> = {};
 function signIn(email: string) {
   ddbMock.on(GetCommand).callsFake((input: { TableName: string; Key: Record<string, string> }) => {
     if (input.TableName === 'AdminSessions') return { Item: { sessionTokenHash: hashToken(SESSION_TOKEN), email, expiresAt: Math.floor(Date.now() / 1000) + 3600 } };
-    if (input.TableName === 'AdminAllowlist') return { Item: { email } };
+    // A recent lastAccessedAt means no "last active" write, so UpdateCommand counts stay the invitation's.
+    if (input.TableName === 'AdminAllowlist') return { Item: { email, lastAccessedAt: new Date().toISOString() } };
     const item = actions[input.Key.actionId];
     return item ? { Item: item } : {};
   });

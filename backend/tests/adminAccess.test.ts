@@ -77,7 +77,7 @@ beforeEach(() => {
   allowlist = [
     { email: 'captain@example.com' },
     { email: 'owner@example.com' },
-    { email: 'nuwan@example.com', name: 'Nuwan Silva', addedBy: 'captain@example.com', addedAt: '2026-11-30T10:00:00.000Z' },
+    { email: 'nuwan@example.com', name: 'Nuwan Silva', addedBy: 'captain@example.com', addedAt: '2026-11-30T10:00:00.000Z', lastAccessedAt: '2026-12-01T09:41:00.000Z' },
   ];
   ddbMock.on(PutCommand).resolves({});
   ddbMock.on(DeleteCommand).resolves({});
@@ -101,7 +101,7 @@ describe('adminAccess handler', () => {
     expect(body.admins).toEqual([
       { email: 'captain@example.com', name: 'Kasun Perera', roles: ['CAPTAIN', 'TEAM_SELECTION'], activePlayer: true },
       { email: 'owner@example.com', roles: ['SITE_OWNER'], activePlayer: false },
-      { email: 'nuwan@example.com', name: 'Nuwan Silva', roles: [], addedBy: 'captain@example.com', addedAt: '2026-11-30T10:00:00.000Z', activePlayer: true },
+      { email: 'nuwan@example.com', name: 'Nuwan Silva', roles: [], addedBy: 'captain@example.com', addedAt: '2026-11-30T10:00:00.000Z', lastAccessedAt: '2026-12-01T09:41:00.000Z', activePlayer: true },
     ]);
     expect(body.players).toEqual([{ email: 'asela@example.com', name: 'Asela Gunawardena' }]);
   });

@@ -40,7 +40,8 @@ const ddbMock = mockClient(DynamoDBDocumentClient);
 const VALID_SESSION_TOKEN = 'valid-session-token';
 
 function validSession(email = CAPTAIN_SELECTION_EMAIL) {
-  return { sessionTokenHash: hashToken(VALID_SESSION_TOKEN), email, expiresAt: Math.floor(Date.now() / 1000) + 3600 };
+  // Also serves as the allowlist row; a recent lastAccessedAt means no "last active" write, keeping UpdateCommand counts to the selection.
+  return { sessionTokenHash: hashToken(VALID_SESSION_TOKEN), email, expiresAt: Math.floor(Date.now() / 1000) + 3600, lastAccessedAt: new Date().toISOString() };
 }
 
 function invitationRecord(overrides: Partial<Record<string, unknown>> = {}) {

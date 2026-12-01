@@ -39,6 +39,8 @@ export interface AccessAdmin {
   roles: AccessRole[];
   addedBy?: string;
   addedAt?: string;
+  /** Last time they used the admin panel (ISO, to within 15 minutes); absent until they next do. */
+  lastAccessedAt?: string;
   /** False once they're no longer an active player in the squad list (or never were, e.g. a site owner). */
   activePlayer: boolean;
 }
@@ -81,6 +83,7 @@ export function describeAccess(config: AvailabilityConfig, entries: AllowlistEnt
       roles: rolesOf(config, entry.email),
       addedBy: entry.addedBy,
       addedAt: entry.addedAt,
+      lastAccessedAt: entry.lastAccessedAt,
       activePlayer: Boolean(member),
     };
   });
