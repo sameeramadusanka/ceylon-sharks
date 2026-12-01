@@ -118,9 +118,12 @@ export default function AccessManager({ sessionToken, onSessionExpired }: Access
             ))}
           </span>
           {admin.name && <span className="ad-match-row__meta ad-access-email">{admin.email}</span>}
-          <span className="ad-match-row__meta">
-            {admin.addedBy ? `Added by ${nameOf(admin.addedBy)}${admin.addedAt ? ` on ${displayDate(admin.addedAt)}` : ''}` : fixed ? 'Set in the backend settings' : 'Added before the Access tab'}
-          </span>
+          {admin.addedBy && (
+            <span className="ad-match-row__meta">
+              Added by {nameOf(admin.addedBy)}
+              {admin.addedAt ? ` on ${displayDate(admin.addedAt)}` : ''}
+            </span>
+          )}
           {!fixed && !admin.activePlayer && <span className="ad-schedule-invite ad-access-warning">No longer an active player in the squad</span>}
         </div>
         {!fixed && !isYou && (
