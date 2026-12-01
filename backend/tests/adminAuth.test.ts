@@ -5,6 +5,7 @@ import { extractBearerToken, resolveAdminSession } from '../src/adminAuth.js';
 import { hashToken } from '../src/token.js';
 
 const SESSIONS_TABLE = 'AdminSessions';
+const TABLES = { adminSessionsTable: SESSIONS_TABLE, adminAllowlistTable: 'AdminAllowlist' };
 const ddbMock = mockClient(DynamoDBDocumentClient);
 
 beforeEach(() => ddbMock.reset());
@@ -30,13 +31,13 @@ describe('extractBearerToken', () => {
 
 describe('resolveAdminSession', () => {
   it('returns null when there is no Authorization header', async () => {
-    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, SESSIONS_TABLE, undefined);
+    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, undefined);
     expect(result).toBeNull();
   });
 
   it('returns null when the session does not exist', async () => {
     ddbMock.on(GetCommand).resolves({});
-    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, SESSIONS_TABLE, 'Bearer sometoken');
+    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, 'Bearer sometoken');
     expect(result).toBeNull();
   });
 
@@ -44,7 +45,7 @@ describe('resolveAdminSession', () => {
     ddbMock.on(GetCommand).resolves({
       Item: { sessionTokenHash: hashToken('sometoken'), email: 'captain@example.com', expiresAt: Math.floor(Date.now() / 1000) - 10 },
     });
-    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, SESSIONS_TABLE, 'Bearer sometoken');
+    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, 'Bearer sometoken');
     expect(result).toBeNull();
   });
 
@@ -52,7 +53,25 @@ describe('resolveAdminSession', () => {
     ddbMock.on(GetCommand).resolves({
       Item: { sessionTokenHash: hashToken('sometoken'), email: 'captain@example.com', expiresAt: Math.floor(Date.now() / 1000) + 3600 },
     });
-    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, SESSIONS_TABLE, 'Bearer sometoken');
+    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, 'Bearer sometoken');
     expect(result).toEqual({ email: 'captain@example.com' });
+  });
+
+  it('returns null for a valid session whose email has been removed from the allowlist', async () => {
+    ddbMock.on(GetCommand, { TableName: SESSIONS_TABLE }).resolves({
+      Item: { sessionTokenHash: hashToken('sometoken'), email: 'removed@example.com', expiresAt: Math.floor(Date.now() / 1000) + 3600 },
+    });
+    ddbMock.on(GetCommand, { TableName: 'AdminAllowlist' }).resolves({});
+    const result = await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, 'Bearer sometoken');
+    expect(result).toBeNull();
+  });
+
+  it('checks the allowlist for the session email', async () => {
+    ddbMock.on(GetCommand, { TableName: SESSIONS_TABLE }).resolves({
+      Item: { sessionTokenHash: hashToken('sometoken'), email: 'admin@example.com', expiresAt: Math.floor(Date.now() / 1000) + 3600 },
+    });
+    ddbMock.on(GetCommand, { TableName: 'AdminAllowlist' }).resolves({ Item: { email: 'admin@example.com' } });
+    expect(await resolveAdminSession(ddbMock as unknown as DynamoDBDocumentClient, TABLES, 'Bearer sometoken')).toEqual({ email: 'admin@example.com' });
+    expect(ddbMock.commandCalls(GetCommand, { TableName: 'AdminAllowlist', Key: { email: 'admin@example.com' } })).toHaveLength(1);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adminLoginCodeEmail, captainNotificationEmail, finalSummaryEmail, invitationEmail, logoUrlFor, playerOfTheWeekCongratsEmail, playerOfTheWeekLiveAdminEmail, reminderEmail, teamSelectionEmail } from '../src/email/templates.js';
+import { adminAccessGrantedEmail, adminLoginCodeEmail, captainNotificationEmail, finalSummaryEmail, invitationEmail, logoUrlFor, playerOfTheWeekCongratsEmail, playerOfTheWeekLiveAdminEmail, reminderEmail, teamSelectionEmail } from '../src/email/templates.js';
 
 const LOGO_URL = 'https://ceylonsharks.com/brand/ceylon-sharks-logo.png';
 
@@ -250,5 +250,16 @@ describe('Player of the Week emails', () => {
     expect(email.subject).toBe('Player of the Week is live: Hasanka');
     expect(email.html).toContain('has no email on file');
     expect(email.html).toContain(LOGO_URL);
+  });
+});
+
+describe('adminAccessGrantedEmail', () => {
+  it('names who gave access, links to the admin panel and escapes names', () => {
+    const email = adminAccessGrantedEmail({ playerName: 'Asela <G>', grantedBy: 'Kasun Perera', adminUrl: 'https://ceylonsharks.com/admin/', logoUrl: 'https://ceylonsharks.com/brand/ceylon-sharks-logo.png' });
+    expect(email.subject).toContain('access to match availability');
+    expect(email.text).toContain('Kasun Perera has given you access');
+    expect(email.text).toContain('https://ceylonsharks.com/admin/');
+    expect(email.html).toContain('href="https://ceylonsharks.com/admin/"');
+    expect(email.html).toContain('Asela &lt;G&gt;');
   });
 });

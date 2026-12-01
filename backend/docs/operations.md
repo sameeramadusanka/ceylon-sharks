@@ -322,6 +322,39 @@ list of changes (or a warning if it isn't live after ~12 minutes).
 aws logs tail /aws/lambda/ceylon-sharks-availability-admin-uploads --since 1h --region ap-southeast-1
 ```
 
+## Admin panel access
+
+Who can sign in to the admin panel is the `AdminAllowlist` table (key
+`email`, lower-case). Being on it gives the **Availability tab only**; the
+other tabs and squad selection come from the deploy settings
+(`CaptainEmail`, `ViceCaptainEmail`, `PlayerOfTheWeekOwnerEmail`,
+`TeamSelectionCaptainEmail`), and those people must be on the allowlist too.
+
+The admin panel's **Access** tab (captain, vice-captain and site owner)
+manages it - `GET`/`POST /admin/access`, `AdminAccessFunction`:
+
+- **Add** picks from the active players in `TeamMembers` - nobody else can
+  be added. The row records `name`, `addedBy` and `addedAt`, and the player
+  gets a "you've been given access" email with the `/admin/` link (squad
+  emails are already verified in SES). If that email fails they're still
+  added and the tab says so.
+- **Remove** deletes the row. Every admin request checks the allowlist
+  (`resolveAdminSession`), so a removed admin is signed out on their next
+  click rather than when their 14-day session runs out.
+- The people in the deploy settings, and you, can't be removed from the tab.
+  An added admin who later becomes inactive in `TeamMembers` keeps access,
+  flagged "No longer an active player", until someone removes them.
+
+To bootstrap or fix it by hand (e.g. the very first publisher):
+
+```bash
+aws dynamodb put-item --region ap-southeast-1 --table-name <AdminAllowlistTableName output> \
+  --item '{"email": {"S": "someone@example.com"}}'
+aws dynamodb scan --region ap-southeast-1 --table-name <AdminAllowlistTableName output> \
+  --query 'Items[].{email:email.S,name:name.S,addedBy:addedBy.S}'
+aws logs tail /aws/lambda/ceylon-sharks-availability-admin-access --since 1h --region ap-southeast-1
+```
+
 ## Managing site photos from the admin panel
 
 The admin panel's **Site photos** tab (same people as Player of the Week)

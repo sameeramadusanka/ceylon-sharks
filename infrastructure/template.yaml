@@ -345,6 +345,12 @@ Resources:
       LogGroupName: !Sub /aws/lambda/${AWS::StackName}-admin-schedule
       RetentionInDays: 30
 
+  AdminAccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-admin-access
+      RetentionInDays: 30
+
   # ---------------------------------------------------------------------
   # Lambda functions
   # ---------------------------------------------------------------------
@@ -538,6 +544,8 @@ Resources:
         - DynamoDBReadPolicy:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
+        - DynamoDBReadPolicy:
             TableName: !Ref MatchAvailabilityTable
       Events:
         Api:
@@ -563,6 +571,8 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref AdminSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
         - DynamoDBReadPolicy:
             TableName: !Ref MatchAvailabilityTable
       Events:
@@ -590,6 +600,8 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref AdminSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
         - DynamoDBCrudPolicy:
             TableName: !Ref MatchAvailabilityTable
         - Statement:
@@ -635,6 +647,8 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref AdminSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - LambdaInvokePolicy:
@@ -706,6 +720,8 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref AdminSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - LambdaInvokePolicy:
@@ -760,6 +776,8 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref AdminSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - DynamoDBCrudPolicy:
@@ -791,6 +809,50 @@ Resources:
   # and branch as Player of the Week). Then emails the captain, vice-captain
   # and site owner once the site is live, via NotifySitePhotosFunction.
   # Captain, vice-captain and site owner only.
+  # Admin "Access" tab: who may sign in to the admin panel. Only active
+  # squad players can be added, and only by the captain, vice-captain or
+  # site owner (checked in the handler); adding one emails them the link.
+  AdminAccessFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-admin-access
+      CodeUri: ../backend
+      Handler: src/handlers/adminAccess.handler
+      LoggingConfig:
+        LogGroup: !Ref AdminAccessLogGroup
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminSessionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AdminAllowlistTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref TeamMembersTable
+        - Statement:
+            - Effect: Allow
+              Action: ses:SendEmail
+              Resource: '*'
+              Condition:
+                StringEquals:
+                  ses:FromAddress: !Ref SesFromEmail
+      Events:
+        List:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AvailabilityHttpApi
+            Path: /admin/access
+            Method: GET
+        Change:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AvailabilityHttpApi
+            Path: /admin/access
+            Method: POST
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints: [src/handlers/adminAccess.ts]
+        Target: es2022
+
   AdminUploadsFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -811,6 +873,8 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref AdminSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - LambdaInvokePolicy:

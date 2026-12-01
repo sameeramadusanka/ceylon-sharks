@@ -44,7 +44,7 @@ export const handler: APIGatewayProxyHandlerV2 = async (event) => {
     const config = loadConfig();
     const docClient = createDocumentClient();
 
-    const session = await resolveAdminSession(docClient, config.adminSessionsTable, event.headers.authorization ?? event.headers.Authorization);
+    const session = await resolveAdminSession(docClient, config, event.headers.authorization ?? event.headers.Authorization);
     if (!session) {
       return jsonResponse(401, { success: false, message: 'Sign in required' });
     }

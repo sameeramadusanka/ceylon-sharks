@@ -54,6 +54,14 @@ export interface TeamSelectionParams {
   logoUrl: string;
 }
 
+export interface AdminAccessGrantedParams {
+  playerName: string;
+  /** Who gave access, as shown to the player (a name, or their email). */
+  grantedBy: string;
+  adminUrl: string;
+  logoUrl: string;
+}
+
 export interface AdminLoginCodeParams {
   code: string;
   logoUrl: string;
@@ -223,6 +231,31 @@ export function adminLoginCodeEmail(params: AdminLoginCodeParams): EmailBody {
     <p style="margin:0 0 16px;">Your sign-in code is:</p>
     <p style="margin:0 0 16px;font-size:28px;font-weight:bold;letter-spacing:.08em;color:${COLOR_INK};">${escapeHtml(params.code)}</p>
     <p style="margin:0;color:${COLOR_MUTED};font-size:13px;">This code expires in 10 minutes and can only be used once. If you didn't request this, you can ignore this email.</p>
+  `;
+
+  return { subject, text, html: emailShell(params.logoUrl, body) };
+}
+
+export function adminAccessGrantedEmail(params: AdminAccessGrantedParams): EmailBody {
+  const subject = "Ceylon Sharks – you've been given access to match availability";
+
+  const text = [
+    `Hi ${params.playerName},`,
+    '',
+    `${params.grantedBy} has given you access to the Ceylon Sharks admin panel, where you can see who's available for each match.`,
+    '',
+    `Sign in here: ${params.adminUrl}`,
+    '',
+    "Enter this email address and we'll email you a one-time sign-in code. There's no password.",
+    '',
+    '- Ceylon Sharks',
+  ].join('\n');
+
+  const body = `
+    <p style="margin:0 0 16px;">Hi <strong>${escapeHtml(params.playerName)}</strong>,</p>
+    <p style="margin:0 0 16px;">${escapeHtml(params.grantedBy)} has given you access to the Ceylon Sharks admin panel, where you can see who's available for each match.</p>
+    ${ctaButton(params.adminUrl, 'Open the admin panel')}
+    <p style="margin:16px 0 0;color:${COLOR_MUTED};font-size:13px;">Enter this email address and we'll email you a one-time sign-in code. There's no password.</p>
   `;
 
   return { subject, text, html: emailShell(params.logoUrl, body) };
