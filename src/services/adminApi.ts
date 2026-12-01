@@ -433,3 +433,53 @@ export async function uploadMatchData(sessionToken: string, request: UploadReque
   }
   return readJsonOrThrow<{ success: true } & UploadResult>(response);
 }
+
+// ---------------------------------------------------------------------------
+// Access (who may sign in; captain, vice-captain and site owner only)
+// ---------------------------------------------------------------------------
+
+/** Set in the backend's deploy settings; anyone with one can't be removed in the Access tab. */
+export type AccessRole = 'CAPTAIN' | 'VICE_CAPTAIN' | 'SITE_OWNER' | 'TEAM_SELECTION';
+
+export interface AccessAdmin {
+  email: string;
+  name?: string;
+  roles: AccessRole[];
+  /** Who added them in the Access tab, and when (ISO); absent on people added before it existed. */
+  addedBy?: string;
+  addedAt?: string;
+  /** False once they're no longer an active squad player. */
+  activePlayer: boolean;
+}
+
+export interface AccessOverview {
+  admins: AccessAdmin[];
+  /** Active squad players without access, A-Z: the only people who can be added. */
+  players: { email: string; name: string }[];
+  /** The signed-in admin's email, lower-case. */
+  you: string;
+}
+
+export async function fetchAccess(sessionToken: string): Promise<AccessOverview> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/admin/access`, { headers: { authorization: `Bearer ${sessionToken}` } });
+  } catch {
+    throw unreachableError();
+  }
+  return readJsonOrThrow<{ success: true } & AccessOverview>(response);
+}
+
+export async function changeAccess(sessionToken: string, change: { action: 'add' | 'remove'; email: string }): Promise<{ summary: string; emailSent?: boolean }> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/admin/access`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${sessionToken}` },
+      body: JSON.stringify(change),
+    });
+  } catch {
+    throw unreachableError();
+  }
+  return readJsonOrThrow<{ success: true; summary: string; emailSent?: boolean }>(response);
+}

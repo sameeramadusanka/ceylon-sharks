@@ -1,4 +1,5 @@
-import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
+import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 
 export interface AdminLoginCode {
   email: string;
@@ -13,6 +14,52 @@ export interface AdminSession {
   email: string;
   /** Unix seconds - also the DynamoDB TTL attribute. */
   expiresAt: number;
+}
+
+/** One row of the admin allowlist: who may sign in to the admin panel. */
+export interface AllowlistEntry {
+  /** Lower-case; the table's key. */
+  email: string;
+  /** From the squad list when added in the Access tab; absent on rows added by hand. */
+  name?: string;
+  /** Who added them in the Access tab, and when (ISO). Absent on rows added by hand. */
+  addedBy?: string;
+  addedAt?: string;
+}
+
+export async function listAllowlist(docClient: DynamoDBDocumentClient, tableName: string): Promise<AllowlistEntry[]> {
+  const entries: AllowlistEntry[] = [];
+  let startKey: Record<string, unknown> | undefined;
+  do {
+    const page = await docClient.send(new ScanCommand({ TableName: tableName, ExclusiveStartKey: startKey }));
+    for (const item of page.Items ?? []) {
+      entries.push({ email: item.email as string, name: item.name as string | undefined, addedBy: item.addedBy as string | undefined, addedAt: item.addedAt as string | undefined });
+    }
+    startKey = page.LastEvaluatedKey;
+  } while (startKey);
+  return entries;
+}
+
+/** Adds someone to the allowlist. False (and nothing written) if they're already on it. */
+export async function addAllowlistEntry(docClient: DynamoDBDocumentClient, tableName: string, entry: Required<AllowlistEntry>): Promise<boolean> {
+  try {
+    await docClient.send(new PutCommand({ TableName: tableName, Item: entry, ConditionExpression: 'attribute_not_exists(email)' }));
+    return true;
+  } catch (error) {
+    if (error instanceof ConditionalCheckFailedException) return false;
+    throw error;
+  }
+}
+
+/** Removes someone from the allowlist. False if they weren't on it. */
+export async function removeAllowlistEntry(docClient: DynamoDBDocumentClient, tableName: string, email: string): Promise<boolean> {
+  try {
+    await docClient.send(new DeleteCommand({ TableName: tableName, Key: { email }, ConditionExpression: 'attribute_exists(email)' }));
+    return true;
+  } catch (error) {
+    if (error instanceof ConditionalCheckFailedException) return false;
+    throw error;
+  }
 }
 
 export async function isAllowlisted(docClient: DynamoDBDocumentClient, tableName: string, email: string): Promise<boolean> {
