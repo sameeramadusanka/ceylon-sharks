@@ -12,12 +12,8 @@ interface AccessManagerProps {
   onSessionExpired: () => void;
 }
 
-const ROLE_LABELS: Record<AccessRole, string> = { CAPTAIN: 'Captain', VICE_CAPTAIN: 'Vice-captain', SITE_OWNER: 'Site owner', TEAM_SELECTION: 'Team selection' };
-
-function displayDate(iso: string): string {
-  const parsed = new Date(iso);
-  return Number.isNaN(parsed.getTime()) ? iso : parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+/** Badges shown on a row; the team-selection setting has none (it's normally the captain anyway). */
+const ROLE_LABELS: Partial<Record<AccessRole, string>> = { CAPTAIN: 'Captain', VICE_CAPTAIN: 'Vice-captain', SITE_OWNER: 'Site owner' };
 
 export default function AccessManager({ sessionToken, onSessionExpired }: AccessManagerProps) {
   const [overview, setOverview] = useState<AccessOverview | null>(null);
@@ -97,36 +93,25 @@ export default function AccessManager({ sessionToken, onSessionExpired }: Access
   }
 
   // Someone without a squad name (e.g. a site owner who doesn't play) is shown by their role.
-  const nameOf = (email: string) => {
-    const admin = overview.admins.find((candidate) => candidate.email === email);
-    return admin?.name ?? (admin?.roles[0] ? ROLE_LABELS[admin.roles[0]] : email);
-  };
-
   const renderAdmin = (admin: AccessAdmin) => {
-    const isYou = admin.email === overview.you;
-    const fixed = admin.roles.length > 0;
+    // People from the deploy settings, and you, can't be removed here (the backend refuses too).
+    const removable = admin.roles.length === 0 && admin.email !== overview.you;
     return (
       <li key={admin.email} className="ad-schedule-row">
         <div className="ad-match-row__main">
           <span className="ad-match-row__opponent">
             <span className="ad-access-email">{admin.name ?? admin.email}</span>
-            {isYou && <span className="ad-access-badge ad-access-badge--you">You</span>}
-            {admin.roles.map((role) => (
-              <span key={role} className="ad-schedule-format">
-                {ROLE_LABELS[role]}
-              </span>
-            ))}
+            {admin.roles
+              .filter((role) => ROLE_LABELS[role])
+              .map((role) => (
+                <span key={role} className="ad-schedule-format">
+                  {ROLE_LABELS[role]}
+                </span>
+              ))}
           </span>
           {admin.name && <span className="ad-match-row__meta ad-access-email">{admin.email}</span>}
-          {admin.addedBy && (
-            <span className="ad-match-row__meta">
-              Added by {nameOf(admin.addedBy)}
-              {admin.addedAt ? ` on ${displayDate(admin.addedAt)}` : ''}
-            </span>
-          )}
-          {!fixed && !admin.activePlayer && <span className="ad-schedule-invite ad-access-warning">No longer an active player in the squad</span>}
         </div>
-        {!fixed && !isYou && (
+        {removable && (
           <div className="ad-schedule-row__actions">
             <button type="button" className="ad-link-button ad-link-button--danger" onClick={() => remove(admin)} disabled={saving}>
               Remove

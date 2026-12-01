@@ -1305,20 +1305,3 @@
 .ad-access-email {
   overflow-wrap: anywhere;
 }
-
-.ad-access-badge {
-  border: 1px solid var(--ad-muted);
-  border-radius: 3px;
-  color: var(--ad-muted);
-  font-family: var(--ad-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  margin-left: 10px;
-  padding: 2px 6px;
-  text-transform: uppercase;
-  vertical-align: middle;
-}
-
-.ad-access-warning {
-  color: var(--ad-amber);
-}
