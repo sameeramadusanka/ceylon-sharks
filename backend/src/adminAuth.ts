@@ -1,5 +1,6 @@
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
-import { getSession, isAllowlisted } from './repositories/adminRepository.js';
+import { logger } from './logger.js';
+import { getAllowlistEntry, getSession, LAST_ACCESS_INTERVAL_MS, recordLastAccess } from './repositories/adminRepository.js';
 import { hashToken } from './token.js';
 
 export const LOGIN_CODE_TTL_SECONDS = 10 * 60;
@@ -17,7 +18,8 @@ export function extractBearerToken(authHeader: string | undefined): string | nul
 /**
  * Resolves the Authorization header to the signed-in admin's email, or null if missing/invalid/expired.
  * The email must still be on the allowlist, so someone removed in the admin panel's Access tab is
- * signed out on their next request instead of when their session runs out.
+ * signed out on their next request instead of when their session runs out. Also keeps their
+ * "last active" time (at most every 15 minutes) for the Access tab.
  */
 export async function resolveAdminSession(
   docClient: DynamoDBDocumentClient,
@@ -33,7 +35,18 @@ export async function resolveAdminSession(
   const nowSeconds = Math.floor(Date.now() / 1000);
   if (nowSeconds > session.expiresAt) return null;
 
-  if (!(await isAllowlisted(docClient, tables.adminAllowlistTable, session.email))) return null;
+  const entry = await getAllowlistEntry(docClient, tables.adminAllowlistTable, session.email);
+  if (!entry) return null;
+
+  // "Last active" for the Access tab. Best effort: it must never stop the request it rides on.
+  const lastAccess = entry.lastAccessedAt ? Date.parse(entry.lastAccessedAt) : Number.NaN;
+  if (Number.isNaN(lastAccess) || Date.now() - lastAccess >= LAST_ACCESS_INTERVAL_MS) {
+    try {
+      await recordLastAccess(docClient, tables.adminAllowlistTable, session.email);
+    } catch (error) {
+      logger.warn('could not record last admin access', { recipient: session.email, errorCategory: error instanceof Error ? error.message : 'unknown error' });
+    }
+  }
 
   return { email: session.email };
 }

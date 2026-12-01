@@ -15,6 +15,19 @@ interface AccessManagerProps {
 /** Badges shown on a row; the team-selection setting has none (it's normally the captain anyway). */
 const ROLE_LABELS: Partial<Record<AccessRole, string>> = { CAPTAIN: 'Captain', VICE_CAPTAIN: 'Vice-captain', SITE_OWNER: 'Site owner' };
 
+/** "today, 9:41 AM", "yesterday, 7:02 PM" or "28 Nov, 7:02 PM" in the viewer's time zone (with the year if it isn't this one). */
+function displayLastActive(iso: string): string {
+  const when = new Date(iso);
+  if (Number.isNaN(when.getTime())) return '';
+  const time = when.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+  const dayStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const daysAgo = Math.round((dayStart(new Date()) - dayStart(when)) / 86_400_000);
+  if (daysAgo === 0) return `today, ${time}`;
+  if (daysAgo === 1) return `yesterday, ${time}`;
+  const sameYear = when.getFullYear() === new Date().getFullYear();
+  return `${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })}, ${time}`;
+}
+
 export default function AccessManager({ sessionToken, onSessionExpired }: AccessManagerProps) {
   const [overview, setOverview] = useState<AccessOverview | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -110,6 +123,7 @@ export default function AccessManager({ sessionToken, onSessionExpired }: Access
               ))}
           </span>
           {admin.name && <span className="ad-match-row__meta ad-access-email">{admin.email}</span>}
+          {admin.lastAccessedAt && displayLastActive(admin.lastAccessedAt) && <span className="ad-match-row__meta">Last active {displayLastActive(admin.lastAccessedAt)}</span>}
         </div>
         {removable && (
           <div className="ad-schedule-row__actions">

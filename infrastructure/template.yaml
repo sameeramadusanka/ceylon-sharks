@@ -545,6 +545,11 @@ Resources:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
             TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
         - DynamoDBReadPolicy:
             TableName: !Ref MatchAvailabilityTable
       Events:
@@ -573,6 +578,11 @@ Resources:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
             TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
         - DynamoDBReadPolicy:
             TableName: !Ref MatchAvailabilityTable
       Events:
@@ -602,6 +612,11 @@ Resources:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
             TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
         - DynamoDBCrudPolicy:
             TableName: !Ref MatchAvailabilityTable
         - Statement:
@@ -649,6 +664,11 @@ Resources:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
             TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - LambdaInvokePolicy:
@@ -722,6 +742,11 @@ Resources:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
             TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - LambdaInvokePolicy:
@@ -778,6 +803,11 @@ Resources:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
             TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - DynamoDBCrudPolicy:
@@ -875,6 +905,11 @@ Resources:
             TableName: !Ref AdminSessionsTable
         - DynamoDBReadPolicy:
             TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
         - SSMParameterReadPolicy:
             ParameterName: !Ref GithubTokenParameterName
         - LambdaInvokePolicy:

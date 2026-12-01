@@ -25,6 +25,21 @@ export interface AllowlistEntry {
   /** Who added them in the Access tab, and when (ISO). Absent on rows added by hand. */
   addedBy?: string;
   addedAt?: string;
+  /** Last time they used the admin panel (ISO), kept to within LAST_ACCESS_INTERVAL_MS; absent until they next do. */
+  lastAccessedAt?: string;
+}
+
+/** "Last active" is written at most this often per person, so an admin clicking around costs a few writes an hour. */
+export const LAST_ACCESS_INTERVAL_MS = 15 * 60 * 1000;
+
+function toEntry(item: Record<string, unknown>): AllowlistEntry {
+  return {
+    email: item.email as string,
+    name: item.name as string | undefined,
+    addedBy: item.addedBy as string | undefined,
+    addedAt: item.addedAt as string | undefined,
+    lastAccessedAt: item.lastAccessedAt as string | undefined,
+  };
 }
 
 export async function listAllowlist(docClient: DynamoDBDocumentClient, tableName: string): Promise<AllowlistEntry[]> {
@@ -32,16 +47,14 @@ export async function listAllowlist(docClient: DynamoDBDocumentClient, tableName
   let startKey: Record<string, unknown> | undefined;
   do {
     const page = await docClient.send(new ScanCommand({ TableName: tableName, ExclusiveStartKey: startKey }));
-    for (const item of page.Items ?? []) {
-      entries.push({ email: item.email as string, name: item.name as string | undefined, addedBy: item.addedBy as string | undefined, addedAt: item.addedAt as string | undefined });
-    }
+    for (const item of page.Items ?? []) entries.push(toEntry(item));
     startKey = page.LastEvaluatedKey;
   } while (startKey);
   return entries;
 }
 
 /** Adds someone to the allowlist. False (and nothing written) if they're already on it. */
-export async function addAllowlistEntry(docClient: DynamoDBDocumentClient, tableName: string, entry: Required<AllowlistEntry>): Promise<boolean> {
+export async function addAllowlistEntry(docClient: DynamoDBDocumentClient, tableName: string, entry: Required<Omit<AllowlistEntry, 'lastAccessedAt'>>): Promise<boolean> {
   try {
     await docClient.send(new PutCommand({ TableName: tableName, Item: entry, ConditionExpression: 'attribute_not_exists(email)' }));
     return true;
@@ -58,6 +71,33 @@ export async function removeAllowlistEntry(docClient: DynamoDBDocumentClient, ta
     return true;
   } catch (error) {
     if (error instanceof ConditionalCheckFailedException) return false;
+    throw error;
+  }
+}
+
+export async function getAllowlistEntry(docClient: DynamoDBDocumentClient, tableName: string, email: string): Promise<AllowlistEntry | null> {
+  const result = await docClient.send(new GetCommand({ TableName: tableName, Key: { email } }));
+  return result.Item ? toEntry(result.Item) : null;
+}
+
+/**
+ * Records that someone used the admin panel, unless that was already recorded within
+ * LAST_ACCESS_INTERVAL_MS. Only updates a row that still exists, so it can never re-add
+ * someone removed a moment ago (a plain UpdateItem would quietly create the row).
+ */
+export async function recordLastAccess(docClient: DynamoDBDocumentClient, tableName: string, email: string, now: Date = new Date()): Promise<void> {
+  try {
+    await docClient.send(
+      new UpdateCommand({
+        TableName: tableName,
+        Key: { email },
+        UpdateExpression: 'SET lastAccessedAt = :now',
+        ConditionExpression: 'attribute_exists(email) AND (attribute_not_exists(lastAccessedAt) OR lastAccessedAt < :cutoff)',
+        ExpressionAttributeValues: { ':now': now.toISOString(), ':cutoff': new Date(now.getTime() - LAST_ACCESS_INTERVAL_MS).toISOString() },
+      }),
+    );
+  } catch (error) {
+    if (error instanceof ConditionalCheckFailedException) return;
     throw error;
   }
 }
