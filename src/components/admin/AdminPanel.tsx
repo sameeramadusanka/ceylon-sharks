@@ -16,10 +16,11 @@ import type { AdminMatchSeasons } from '../../lib/adminMatchSeasons';
 import PlayerOfTheWeekPublisher from './PlayerOfTheWeekPublisher';
 import ScheduleManager from './ScheduleManager';
 import AccessManager from './AccessManager';
+import AnalyticsManager from './AnalyticsManager';
 import UploadsManager from './UploadsManager';
 import SitePhotosManager from './SitePhotosManager';
 
-type Phase = 'email' | 'requesting' | 'code' | 'verifying' | 'loading-matches' | 'matches' | 'potw' | 'photos' | 'schedule' | 'uploads' | 'access' | 'loading-detail' | 'detail' | 'error' | 'signed-out';
+type Phase = 'email' | 'requesting' | 'code' | 'verifying' | 'loading-matches' | 'matches' | 'potw' | 'photos' | 'schedule' | 'uploads' | 'access' | 'analytics' | 'loading-detail' | 'detail' | 'error' | 'signed-out';
 
 const REDIRECT_SECONDS = 5;
 
@@ -544,7 +545,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
           </p>
         )}
 
-        {canPublishPotw && (phase === 'matches' || phase === 'potw' || phase === 'photos' || phase === 'schedule' || phase === 'uploads' || phase === 'access') && (
+        {canPublishPotw && (phase === 'matches' || phase === 'potw' || phase === 'photos' || phase === 'schedule' || phase === 'uploads' || phase === 'access' || phase === 'analytics') && (
           <div className="ad-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={phase === 'matches'} className={phase === 'matches' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('matches')}>
               Availability
@@ -564,6 +565,9 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
             <button type="button" role="tab" aria-selected={phase === 'access'} className={phase === 'access' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('access')}>
               Access
             </button>
+            <button type="button" role="tab" aria-selected={phase === 'analytics'} className={phase === 'analytics' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('analytics')}>
+              Analytics
+            </button>
           </div>
         )}
 
@@ -571,6 +575,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
         {phase === 'photos' && session && canPublishPotw && <SitePhotosManager data={photosData} sessionToken={session.token} onSessionExpired={expireSession} />}
         {phase === 'uploads' && session && canPublishPotw && <UploadsManager sessionToken={session.token} onSessionExpired={expireSession} />}
         {phase === 'access' && session && canPublishPotw && <AccessManager sessionToken={session.token} onSessionExpired={expireSession} />}
+        {phase === 'analytics' && session && canPublishPotw && <AnalyticsManager sessionToken={session.token} onSessionExpired={expireSession} />}
         {phase === 'schedule' && session && canPublishPotw && <ScheduleManager scorecardDates={potwData.matches.map((match) => `${match.season}/${match.date}`)} sessionToken={session.token} onSessionExpired={expireSession} />}
 
         {phase === 'matches' && (

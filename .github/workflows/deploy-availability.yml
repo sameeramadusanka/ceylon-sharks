@@ -111,6 +111,9 @@ jobs:
             # Live: publishes commit straight to main (verified first on potw-test).
             # Set back to potw-test to try changes to the publish flow safely.
             "PlayerOfTheWeekPublishBranch=main"
+            # GA4 property the admin panel's Analytics tab reads (not a secret; the
+            # service account key is in SSM, see backend/docs/operations.md).
+            "Ga4PropertyId=556072099"
           )
 
           sam deploy --config-env ci --no-confirm-changeset --no-fail-on-empty-changeset \

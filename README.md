@@ -36,6 +36,7 @@ A player-facing page and a captain/vice-captain admin panel, deployed and run co
 - Uploads (captain, vice-captain and the site owner): schedule, scorecard and stats JSON files, recognised from their contents and saved under the site's naming convention in one commit
 - Player of the Week publishing (captain, vice-captain and the site owner): upload a poster, fill the figures from the match scorecard (pick the season, then the match) or enter them by hand, and publish. The backend commits the files straight to `main`, the site redeploys itself, and once the page is live the winner gets a congratulations email with the link and the publishers get a confirmation
 - Access (captain, vice-captain and the site owner): choose which squad players can sign in to see match availability. Only active squad players can be added; they get an email with the admin link, and removing someone signs them out on their next click
+- Analytics (captain, vice-captain and the site owner): unique visitors to the website from Google Analytics for the last day, week, month or year, with the change from the period before and a world map by country
 - No passwords anywhere; secret links and sign-in codes are hashed, never stored in readable form
 
 ## Tech Stack
@@ -72,6 +73,7 @@ src/
     admin/
       AccessManager.tsx          # who can sign in
       AdminPanel.tsx             # sign-in, Availability tab and match page
+      AnalyticsManager.tsx       # visitors from Google Analytics, with worldMap.json
       PlayerOfTheWeekPublisher.tsx
       ScheduleManager.tsx
       SitePhotosManager.tsx
@@ -222,6 +224,7 @@ A second, independently deployed feature lives alongside the dashboard:
 - **Schedule** (same three people): the admin panel's Schedule tab adds, changes and removes fixtures in `public/upcoming_schedules/{SEASON}__SCHEDULE__{YEAR}.json` (creating the file for a season that has none), one commit per change. The availability coordinator reads the same file, so a knockout match added there gets invitations, reminders and a closing summary like any league match. For a match added too late for the automatic invitations (under 3 days out), each upcoming match shows a **Send availability invitations** button; availability then closes the night before (or 2 hours before a same-day start). Once invitations have gone out, the match shows how many players they reached; if some failed (e.g. an address not yet verified in SES), it lists who and offers to retry just those players. Players who already got an invitation are never emailed again.
 - **Uploads** (same three people): the admin panel's Uploads tab takes schedule, scorecard and batting/bowling/fielding stats JSON files (e.g. from the CricClubs Results Reader extension) for an existing or new season, with any file names. Each file is recognised from its contents, checked, previewed and saved under the site's naming convention (scorecards also update the season results file); the whole batch is one commit, and the three admins get an email once it's live. See `backend/docs/operations.md`.
 - **Access** (same three people): the admin panel's Access tab adds active squad players to the sign-in allowlist (Availability tab only) and emails them the link, or removes them, which signs them out on their next request. The captain, vice-captain, site owner and team selector come from the backend's deploy settings and can't be removed there.
+- **Analytics** (same three people): the admin panel's Analytics tab reads Google Analytics 4 through the GA4 Data API with a read-only service account whose key is in AWS SSM, and shows unique visitors per period and a map by country. See `backend/docs/operations.md` for the Google setup.
 - The backend (`backend/`) is AWS Lambda + DynamoDB + API Gateway + SES + EventBridge, defined as code in `infrastructure/` and deployed separately by `.github/workflows/deploy-availability.yml`. It shares no code, no page, and no deployment with the dashboard above (Player of the Week publishing only adds files to the repo, which the dashboard picks up on its next build) — see `CLAUDE.md` for why that boundary is deliberate.
 - See [backend/README.md](backend/README.md) for backend setup, local development, and deployment; `backend/docs/operations.md` for the operational runbook.
 

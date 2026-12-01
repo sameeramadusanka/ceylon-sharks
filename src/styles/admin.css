@@ -1305,3 +1305,148 @@
 .ad-access-email {
   overflow-wrap: anywhere;
 }
+
+/* Analytics tab */
+.ad-period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.ad-period__button {
+  background: transparent;
+  border: 1px solid var(--ad-line);
+  border-radius: 4px;
+  color: var(--ad-muted);
+  cursor: pointer;
+  font-family: var(--ad-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 9px 14px;
+  text-transform: uppercase;
+}
+
+.ad-period__button--active {
+  border-color: var(--ad-amber);
+  color: var(--ad-amber);
+}
+
+.ad-period__button:focus-visible,
+.ad-map__country:focus-visible {
+  outline: 2px solid var(--ad-amber);
+  outline-offset: 2px;
+}
+
+.ad-analytics {
+  transition: opacity 0.15s;
+}
+
+.ad-analytics--loading {
+  opacity: 0.5;
+}
+
+.ad-analytics__total {
+  background: #0f1011;
+  border: 1px solid var(--ad-line);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 28px;
+  padding: 18px 20px;
+}
+
+.ad-analytics__label {
+  color: var(--ad-muted);
+  font-family: var(--ad-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ad-analytics__number {
+  font-family: var(--ad-serif);
+  font-size: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.ad-analytics__range {
+  color: var(--ad-muted);
+  font-size: 13px;
+}
+
+.ad-analytics__change {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.ad-analytics__change span {
+  color: var(--ad-muted);
+}
+
+.ad-analytics__change--up {
+  color: var(--ad-green);
+}
+
+.ad-analytics__change--down {
+  color: var(--ad-red);
+}
+
+.ad-analytics__change--flat {
+  color: var(--ad-muted);
+}
+
+.ad-map svg {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.ad-map__country {
+  cursor: pointer;
+  fill: #34373a;
+  stroke: #1a1c1d;
+  stroke-width: 0.4;
+}
+
+.ad-map__country--active {
+  stroke: var(--ad-paper);
+  stroke-width: 1;
+}
+
+.ad-map__caption {
+  color: var(--ad-muted);
+  font-size: 13px;
+  margin: 8px 0 16px;
+  min-height: 1.4em;
+}
+
+.ad-country-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ad-country-list li {
+  border-bottom: 1px solid var(--ad-line);
+  display: flex;
+  font-size: 14px;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 9px 0;
+}
+
+.ad-country-list__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-analytics__note {
+  color: var(--ad-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 20px 0 0;
+}
