@@ -66,6 +66,10 @@ The September season is selected by default in `TeamDashboard` (falls back to th
 
 `assetPath()` in `TeamDashboard.tsx` prefixes all image/logo paths with `import.meta.env.BASE_URL` — needed because the production `site` in `astro.config.mjs` serves from a custom domain, but this helper must still be used for any new image reference to behave correctly if the base path ever changes.
 
+### Content Security Policy
+
+`astro.config.mjs` (`security.csp`) adds a Content-Security-Policy `<meta>` to every page, since GitHub Pages can't send headers. Scripts are strict: Astro hashes its own inline scripts at build time, and otherwise only this site and Google's tag (`*.googletagmanager.com`) may run. Styles allow `'unsafe-inline'` because React renders `style="..."` attributes on the server; that only works while `build.inlineStylesheets` is `'never'` (no style hashes). **Any new outside service (script, API, image or font host) must be added to the directives there**, or the browser silently blocks it - check the console for "Content Security Policy" errors. Public pages also set `<meta name="referrer" content="strict-origin-when-cross-origin">`; the admin and availability pages use `no-referrer`.
+
 ### Styling
 
 Plain CSS, no framework: `src/styles/global.css` (layout/sections) and `src/styles/scorecard.css` (scorecard modal, imported directly by `TeamDashboard.tsx`). Class names are hand-written BEM-ish (`match-card--interactive`, `player-card--captain`), not utility classes.
