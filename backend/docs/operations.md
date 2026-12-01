@@ -391,9 +391,21 @@ account, run the command above with it, then delete the old key in Google
 Cloud. A warm Lambda keeps the old key until it's recycled, so redeploy or
 wait for it if the old one is already deleted.
 
-If the tab says "Couldn't read Google Analytics", Google refused: check the
-service account is still a Viewer on the property, the key hasn't been
-deleted, and the property ID is right.
+If the tab says "Couldn't read Google Analytics", Google refused. The log's
+`errorCategory` says where:
+
+- `GA4 Data API returned 403` - signed in, but not allowed to read the
+  property. Most likely the **Google Analytics Data API isn't enabled** in
+  the `ceylon-sharks-analytics` project (this was the cause at first setup):
+  https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com?project=ceylon-sharks-analytics
+  shows **Enable** if so. Otherwise check the service account is still a
+  Viewer under GA4 > Admin > *Property* access management for property
+  `556072099`. Either change takes a few minutes to apply.
+- `GA4 Data API returned 404` - the property ID is wrong.
+- `Google sign-in failed (...)` - the key was deleted or disabled; create a
+  new one and store it as above.
+
+Failures aren't cached, so switching period on the tab retries at once.
 
 ```bash
 aws logs tail /aws/lambda/ceylon-sharks-availability-admin-analytics --since 1h --region ap-southeast-1
