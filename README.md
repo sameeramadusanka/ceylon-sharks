@@ -21,6 +21,7 @@ A responsive cricket club website built with Astro, React, and TypeScript. It's 
 - Google Analytics on the dashboard and Player of the Week pages
 - Favicon and Open Graph/Twitter social preview metadata using images in `public/brand/`
 - Static output with no backend or database of its own
+- A Content Security Policy on every page (set in `astro.config.mjs`) that only lets the site's own scripts and Google Analytics run, so injected scripts are blocked. A new outside service has to be added there
 
 ### Match availability & admin (separate AWS backend)
 
