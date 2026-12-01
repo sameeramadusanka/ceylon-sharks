@@ -111,6 +111,18 @@ export function loadPublishConfig(env: NodeJS.ProcessEnv = process.env): Publish
   };
 }
 
+export interface AnalyticsConfig {
+  /** Numeric GA4 property ID (not the G-... measurement ID). */
+  ga4PropertyId: string;
+  /** SSM SecureString holding the GA4 service account's JSON key. */
+  ga4KeyParameter: string;
+}
+
+/** Only the Analytics function needs these, so they're not in loadConfig's required list. */
+export function loadAnalyticsConfig(env: NodeJS.ProcessEnv = process.env): AnalyticsConfig {
+  return { ga4PropertyId: requireEnv(env, 'GA4_PROPERTY_ID'), ga4KeyParameter: requireEnv(env, 'GA4_KEY_PARAMETER') };
+}
+
 /** Captain, vice-captain and the site owner - the only admins who may publish Player of the Week or change site photos. */
 export function canPublishPlayerOfTheWeek(config: AvailabilityConfig, email: string): boolean {
   const allowed = [config.captainEmail, config.viceCaptainEmail, config.playerOfTheWeekOwnerEmail]

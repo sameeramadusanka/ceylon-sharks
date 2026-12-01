@@ -105,6 +105,21 @@ Parameters:
       Created by hand - never in this template or the repo.
     Default: ceylon-sharks/github-publish-token
 
+  Ga4PropertyId:
+    Type: String
+    Description: >-
+      Numeric Google Analytics 4 property ID (Admin > Property details) that the
+      admin panel's Analytics tab reads. Not the G-... measurement ID; not a secret.
+    Default: '556072099'
+
+  Ga4KeyParameterName:
+    Type: String
+    Description: >-
+      SSM Parameter Store SecureString (name without the leading slash) holding
+      the JSON key of the GA4 service account (Viewer on the property). Created
+      by hand - never in this template or the repo.
+    Default: ceylon-sharks/ga4-service-account-key
+
 Globals:
   Function:
     Runtime: nodejs24.x
@@ -349,6 +364,12 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /aws/lambda/${AWS::StackName}-admin-access
+      RetentionInDays: 30
+
+  AdminAnalyticsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-admin-analytics
       RetentionInDays: 30
 
   # ---------------------------------------------------------------------
@@ -881,6 +902,47 @@ Resources:
       BuildMethod: esbuild
       BuildProperties:
         EntryPoints: [src/handlers/adminAccess.ts]
+        Target: es2022
+
+  # Admin "Analytics" tab: unique visitors to the public site, in total and
+  # by country, from GA4 via the service account key in SSM. Captain,
+  # vice-captain and site owner only (checked in the handler).
+  AdminAnalyticsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-admin-analytics
+      CodeUri: ../backend
+      Handler: src/handlers/adminAnalytics.handler
+      Timeout: 30
+      LoggingConfig:
+        LogGroup: !Ref AdminAnalyticsLogGroup
+      Environment:
+        Variables:
+          GA4_PROPERTY_ID: !Ref Ga4PropertyId
+          GA4_KEY_PARAMETER: !Sub /${Ga4KeyParameterName}
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref AdminAllowlistTable
+        # Only to keep the admin's "last active" time (resolveAdminSession).
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt AdminAllowlistTable.Arn
+        - SSMParameterReadPolicy:
+            ParameterName: !Ref Ga4KeyParameterName
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AvailabilityHttpApi
+            Path: /admin/analytics
+            Method: GET
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints: [src/handlers/adminAnalytics.ts]
         Target: es2022
 
   AdminUploadsFunction:

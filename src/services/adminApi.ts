@@ -485,3 +485,34 @@ export async function changeAccess(sessionToken: string, change: { action: 'add'
   }
   return readJsonOrThrow<{ success: true; summary: string; emailSent?: boolean }>(response);
 }
+
+// ---------------------------------------------------------------------------
+// Analytics (unique visitors from Google Analytics; captain, vice-captain and site owner only)
+// ---------------------------------------------------------------------------
+
+/** Whole days ending yesterday: 1 day, 1 week, 1 month, 1 year. */
+export type AnalyticsPeriod = '1d' | '7d' | '30d' | '365d';
+
+export interface AnalyticsReport {
+  period: AnalyticsPeriod;
+  /** Unique visitors in the period, and in the same length of time just before it. */
+  visitors: number;
+  previousVisitors: number;
+  /** Most first. `code` is ISO alpha-2 (e.g. "LK"), absent when Google couldn't tell. */
+  countries: { code?: string; name: string; visitors: number }[];
+  /** First and last day counted, YYYY-MM-DD. */
+  from: string;
+  to: string;
+  /** When the backend got these from Google (it keeps them for an hour). */
+  fetchedAt: string;
+}
+
+export async function fetchAnalytics(sessionToken: string, period: AnalyticsPeriod): Promise<AnalyticsReport> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/admin/analytics?period=${period}`, { headers: { authorization: `Bearer ${sessionToken}` } });
+  } catch {
+    throw unreachableError();
+  }
+  return readJsonOrThrow<{ success: true } & AnalyticsReport>(response);
+}

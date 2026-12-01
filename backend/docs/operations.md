@@ -359,6 +359,50 @@ aws dynamodb scan --region ap-southeast-1 --table-name <AdminAllowlistTableName 
 aws logs tail /aws/lambda/ceylon-sharks-availability-admin-access --since 1h --region ap-southeast-1
 ```
 
+## Analytics tab (Google Analytics)
+
+The admin panel's **Analytics** tab (captain, vice-captain and site owner)
+shows unique visitors to the public site (GA4 "active users") for 1 day,
+1 week, 1 month or 1 year - whole days ending yesterday - with the change from
+the period before and a world map by country. `GET /admin/analytics?period=`
+`1d|7d|30d|365d`, `AdminAnalyticsFunction`. It reads GA4 property
+`556072099` (template parameter `Ga4PropertyId`, passed in
+`deploy-availability.yml`) through the GA4 Data API, and keeps each period's
+answer for an hour in the warm Lambda. GA4 itself runs a few hours behind,
+the admin and availability pages aren't tracked, and ad blockers aren't
+counted.
+
+### The Google service account (one-time setup)
+
+1. Google Cloud console: a project (`ceylon-sharks-analytics`) with the
+   **Google Analytics Data API** enabled, and a service account `ga4-reader`
+   with no Cloud roles. Its JSON key was downloaded once.
+2. GA4 > Admin > Property access management: that service account's email
+   added as **Viewer** (read-only).
+3. The key stored in SSM, then deleted locally:
+
+```bash
+aws ssm put-parameter --region ap-southeast-1 --name /ceylon-sharks/ga4-service-account-key \
+  --type SecureString --value file:///path/to/key.json --overwrite
+```
+
+To replace the key (e.g. if it leaked): create a new key on the service
+account, run the command above with it, then delete the old key in Google
+Cloud. A warm Lambda keeps the old key until it's recycled, so redeploy or
+wait for it if the old one is already deleted.
+
+If the tab says "Couldn't read Google Analytics", Google refused: check the
+service account is still a Viewer on the property, the key hasn't been
+deleted, and the property ID is right.
+
+```bash
+aws logs tail /aws/lambda/ceylon-sharks-availability-admin-analytics --since 1h --region ap-southeast-1
+```
+
+The map is `src/components/admin/worldMap.json`, made once by
+`scripts/generate-world-map.mjs` (instructions at its top) from Natural Earth
+outlines, keyed by the same two-letter country codes GA4 uses.
+
 ## Managing site photos from the admin panel
 
 The admin panel's **Site photos** tab (same people as Player of the Week)
