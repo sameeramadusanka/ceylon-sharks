@@ -2,6 +2,8 @@
 
 A responsive cricket club website built with Astro, React, and TypeScript. It's two independent parts: a statically generated dashboard presenting Ceylon Sharks' season results, squad, statistics, history, records and Player of the Week in a broadcast-inspired interface, and a separate admin and match-availability tool backed by a small serverless AWS backend.
 
+New here? The [project wiki](docs/WIKI.md) walks through how the site works, how to add a season or upload results, and common pitfalls.
+
 ## Features
 
 ### Main dashboard (static, no backend)
