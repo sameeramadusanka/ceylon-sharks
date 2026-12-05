@@ -36,10 +36,10 @@
         "id": 4,
         "format": "League",
         "date": "2026-10-17",
-        "teamOne": "Ceylon Sharks",
-        "teamTwo": "Indian Bullets",
-        "result": "Abandoned",
-        "scoreSummary": "Indian Bullets: 0/0(0)"
+        "teamOne": "Indian Bullets",
+        "teamTwo": "Ceylon Sharks",
+        "result": "Abandoned.",
+        "scoreSummary": "Indian Bullets: 0/0(0)Ceylon Sharks: 0/0(0)"
       },
       {
         "id": 5,

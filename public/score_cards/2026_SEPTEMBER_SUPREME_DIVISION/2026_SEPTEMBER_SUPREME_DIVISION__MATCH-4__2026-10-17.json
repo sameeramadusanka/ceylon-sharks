@@ -1,0 +1,78 @@
+{
+  "match": {
+    "competition": "2026 SEPTEMBER SUPREME DIVISION",
+    "date": "2026-10-17",
+    "teams": {
+      "home": {
+        "name": "Indian Bullets",
+        "shortName": "Indian Bullets"
+      },
+      "away": {
+        "name": "Ceylon Sharks",
+        "shortName": "Ceylon Sharks"
+      }
+    },
+    "result": {
+      "winner": null,
+      "resultType": "ABANDONED",
+      "margin": null,
+      "summary": "Abandoned."
+    },
+    "id": "2026 SEPTEMBER SUPREME DIVISION",
+    "matchTitle": "Indian Bullets Vs Ceylon Sharks"
+  },
+  "innings": [
+    {
+      "team": "Indian Bullets",
+      "score": {
+        "runs": 0,
+        "wickets": 0,
+        "overs": "0",
+        "display": "0/0",
+        "runRate": 0
+      },
+      "batting": [],
+      "bowling": [],
+      "extras": {
+        "noBalls": 0,
+        "penalty": 0,
+        "legByes": 0,
+        "total": 0,
+        "byes": 0,
+        "wides": 0
+      },
+      "opponent": "Ceylon Sharks",
+      "inningsNumber": 1,
+      "fallOfWickets": []
+    },
+    {
+      "team": "Ceylon Sharks",
+      "score": {
+        "runs": 0,
+        "wickets": 0,
+        "overs": "0",
+        "display": "0/0",
+        "runRate": 0
+      },
+      "batting": [],
+      "bowling": [],
+      "extras": {
+        "noBalls": 0,
+        "penalty": 0,
+        "legByes": 0,
+        "total": 0,
+        "byes": 0,
+        "wides": 0
+      },
+      "opponent": "Indian Bullets",
+      "inningsNumber": 2,
+      "fallOfWickets": []
+    }
+  ],
+  "matchSummary": {
+    "secondInnings": "Ceylon Sharks 0/0 (0 overs)",
+    "winner": "",
+    "margin": "",
+    "firstInnings": "Indian Bullets 0/0 (0 overs)"
+  }
+}
