@@ -1,0 +1,78 @@
+{
+  "match": {
+    "competition": "2026 SEPTEMBER SUPREME DIVISION",
+    "date": "2026-12-05",
+    "teams": {
+      "home": {
+        "name": "Sengkang Tigers",
+        "shortName": "Sengkang Tigers"
+      },
+      "away": {
+        "name": "Ceylon Sharks",
+        "shortName": "Ceylon Sharks"
+      }
+    },
+    "result": {
+      "winner": null,
+      "resultType": "ABANDONED",
+      "margin": null,
+      "summary": "Abandoned."
+    },
+    "id": "2026 SEPTEMBER SUPREME DIVISION",
+    "matchTitle": "Sengkang Tigers Vs Ceylon Sharks"
+  },
+  "innings": [
+    {
+      "team": "Sengkang Tigers",
+      "score": {
+        "runs": 0,
+        "wickets": 0,
+        "overs": "0",
+        "display": "0/0",
+        "runRate": 0
+      },
+      "batting": [],
+      "bowling": [],
+      "extras": {
+        "byes": 0,
+        "penalty": 0,
+        "legByes": 0,
+        "wides": 0,
+        "noBalls": 0,
+        "total": 0
+      },
+      "opponent": "Ceylon Sharks",
+      "inningsNumber": 1,
+      "fallOfWickets": []
+    },
+    {
+      "team": "Ceylon Sharks",
+      "score": {
+        "runs": 0,
+        "wickets": 0,
+        "overs": "0",
+        "display": "0/0",
+        "runRate": 0
+      },
+      "batting": [],
+      "bowling": [],
+      "extras": {
+        "byes": 0,
+        "penalty": 0,
+        "legByes": 0,
+        "wides": 0,
+        "noBalls": 0,
+        "total": 0
+      },
+      "opponent": "Sengkang Tigers",
+      "inningsNumber": 2,
+      "fallOfWickets": []
+    }
+  ],
+  "matchSummary": {
+    "secondInnings": "Ceylon Sharks 0/0 (0 overs)",
+    "winner": "",
+    "margin": "",
+    "firstInnings": "Sengkang Tigers 0/0 (0 overs)"
+  }
+}

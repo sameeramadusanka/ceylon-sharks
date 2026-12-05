@@ -85,6 +85,15 @@
         "teamTwo": "Cool Stars",
         "result": "Cool Stars won by 49 Runs",
         "scoreSummary": "Ceylon Sharks: 81/9(15)Cool Stars: 130/7(15)"
+      },
+      {
+        "id": 10,
+        "format": "League",
+        "date": "2026-12-05",
+        "teamOne": "Sengkang Tigers",
+        "teamTwo": "Ceylon Sharks",
+        "result": "Abandoned.",
+        "scoreSummary": "Sengkang Tigers: 0/0(0)Ceylon Sharks: 0/0(0)"
       }
     ]
   }
