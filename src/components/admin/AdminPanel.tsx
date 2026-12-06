@@ -1,4 +1,5 @@
 import { useEffect, useState, type SyntheticEvent } from 'react';
+import { CalendarDays, Image as ImageIcon, Settings, Users, type LucideIcon } from 'lucide-react';
 import {
   fetchMatchDetail,
   fetchMatches,
@@ -25,6 +26,47 @@ import SitePhotosManager from './SitePhotosManager';
 type Phase = 'email' | 'requesting' | 'code' | 'verifying' | 'loading-matches' | 'matches' | 'potw' | 'photos' | 'schedule' | 'uploads' | 'access' | 'analytics' | 'player-stats' | 'loading-detail' | 'detail' | 'error' | 'signed-out';
 
 const REDIRECT_SECONDS = 5;
+
+/** The phases that are tabs (captain, vice-captain and site owner only). */
+type TabPhase = Extract<Phase, 'matches' | 'schedule' | 'player-stats' | 'potw' | 'photos' | 'uploads' | 'access' | 'analytics'>;
+
+// Tabs in four groups: on phones the groups make a bottom bar and each group's tabs sit at the top.
+const TAB_GROUPS: { label: string; icon: LucideIcon; tabs: { phase: TabPhase; label: string }[] }[] = [
+  {
+    label: 'Matches',
+    icon: CalendarDays,
+    tabs: [
+      { phase: 'matches', label: 'Availability' },
+      { phase: 'schedule', label: 'Schedule' },
+    ],
+  },
+  {
+    label: 'Players',
+    icon: Users,
+    tabs: [
+      { phase: 'player-stats', label: 'Player stats' },
+      { phase: 'potw', label: 'Player of the Week' },
+    ],
+  },
+  {
+    label: 'Site',
+    icon: ImageIcon,
+    tabs: [
+      { phase: 'photos', label: 'Site photos' },
+      { phase: 'uploads', label: 'Uploads' },
+    ],
+  },
+  {
+    label: 'Admin',
+    icon: Settings,
+    tabs: [
+      { phase: 'access', label: 'Access' },
+      { phase: 'analytics', label: 'Analytics' },
+    ],
+  },
+];
+
+const TAB_PHASES: ReadonlySet<Phase> = new Set(TAB_GROUPS.flatMap((group) => group.tabs.map((tab) => tab.phase)));
 
 interface Session {
   token: string;
@@ -177,6 +219,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons, playerS
   const [refreshError, setRefreshError] = useState('');
   const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
   const [selectedSeason, setSelectedSeason] = useState('');
+  const [lastTabInGroup, setLastTabInGroup] = useState<Record<string, TabPhase>>({});
 
   useEffect(() => {
     if (phase !== 'signed-out') return;
@@ -451,9 +494,20 @@ export default function AdminPanel({ potwData, photosData, matchSeasons, playerS
   }
 
   const isSignedIn = session !== null;
+  const showTabs = TAB_PHASES.has(phase);
+  const activeGroup = TAB_GROUPS.find((group) => group.tabs.some((tab) => tab.phase === phase));
+
+  /** Opens a tab and remembers it, so tapping its group in the bottom bar comes back to it. */
+  function openTab(tab: TabPhase) {
+    const group = TAB_GROUPS.find((item) => item.tabs.some((entry) => entry.phase === tab));
+    if (group) setLastTabInGroup((current) => ({ ...current, [group.label]: tab }));
+    // A new section starts at the top, as a new page would (matters on phones, where pages are long).
+    if (tab !== phase) window.scrollTo({ top: 0 });
+    setPhase(tab);
+  }
 
   return (
-    <div className="ad-page">
+    <div className={canPublishPotw && showTabs ? 'ad-page ad-page--bottom-nav' : 'ad-page'}>
       <div className={isSignedIn ? 'ad-shell ad-shell--wide' : 'ad-shell'}>
         <div className="ad-header">
           <div className="ad-brand-row">
@@ -549,33 +603,42 @@ export default function AdminPanel({ potwData, photosData, matchSeasons, playerS
           </p>
         )}
 
-        {canPublishPotw && (phase === 'matches' || phase === 'potw' || phase === 'photos' || phase === 'schedule' || phase === 'uploads' || phase === 'access' || phase === 'analytics' || phase === 'player-stats') && (
-          <div className="ad-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={phase === 'matches'} className={phase === 'matches' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('matches')}>
-              Availability
-            </button>
-            <button type="button" role="tab" aria-selected={phase === 'potw'} className={phase === 'potw' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('potw')}>
-              Player of the Week
-            </button>
-            <button type="button" role="tab" aria-selected={phase === 'photos'} className={phase === 'photos' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('photos')}>
-              Site photos
-            </button>
-            <button type="button" role="tab" aria-selected={phase === 'schedule'} className={phase === 'schedule' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('schedule')}>
-              Schedule
-            </button>
-            <button type="button" role="tab" aria-selected={phase === 'uploads'} className={phase === 'uploads' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('uploads')}>
-              Uploads
-            </button>
-            <button type="button" role="tab" aria-selected={phase === 'access'} className={phase === 'access' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('access')}>
-              Access
-            </button>
-            <button type="button" role="tab" aria-selected={phase === 'analytics'} className={phase === 'analytics' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('analytics')}>
-              Analytics
-            </button>
-            <button type="button" role="tab" aria-selected={phase === 'player-stats'} className={phase === 'player-stats' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('player-stats')}>
-              Player stats
-            </button>
-          </div>
+        {canPublishPotw && showTabs && (
+          <>
+            {/* Desktop: one row of tabs, grouped. Phones: the active group's tabs here, the groups in a bottom bar. */}
+            <div className="ad-tabs" role="tablist" aria-label="Admin sections">
+              {TAB_GROUPS.map((group) => (
+                <div key={group.label} className="ad-tabs__group">
+                  {group.tabs.map((tab) => (
+                    <button key={tab.phase} type="button" role="tab" aria-selected={phase === tab.phase} className={phase === tab.phase ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => openTab(tab.phase)}>
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+            {activeGroup && (
+              <div className="ad-subtabs" role="tablist" aria-label={activeGroup.label}>
+                {activeGroup.tabs.map((tab) => (
+                  <button key={tab.phase} type="button" role="tab" aria-selected={phase === tab.phase} className={phase === tab.phase ? 'ad-subtab ad-subtab--active' : 'ad-subtab'} onClick={() => openTab(tab.phase)}>
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <nav className="ad-bottom-nav" aria-label="Admin sections">
+              {TAB_GROUPS.map((group) => {
+                const Icon = group.icon;
+                const current = group === activeGroup;
+                return (
+                  <button key={group.label} type="button" className={current ? 'ad-bottom-nav__item ad-bottom-nav__item--active' : 'ad-bottom-nav__item'} aria-current={current ? 'page' : undefined} onClick={() => openTab(lastTabInGroup[group.label] ?? group.tabs[0].phase)}>
+                    <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{group.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </>
         )}
 
         {phase === 'potw' && session && canPublishPotw && <PlayerOfTheWeekPublisher data={potwData} sessionToken={session.token} onSessionExpired={expireSession} />}
