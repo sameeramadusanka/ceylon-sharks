@@ -13,14 +13,16 @@ import {
 import type { AdminPotwData } from '../../lib/playerOfTheWeekAdminData';
 import type { AdminSitePhotosData } from '../../lib/sitePhotosAdminData';
 import type { AdminMatchSeasons } from '../../lib/adminMatchSeasons';
+import type { PlayerAnalyticsData } from '../../lib/playerAnalytics';
 import PlayerOfTheWeekPublisher from './PlayerOfTheWeekPublisher';
 import ScheduleManager from './ScheduleManager';
 import AccessManager from './AccessManager';
 import AnalyticsManager from './AnalyticsManager';
+import PlayerStatsManager from './PlayerStatsManager';
 import UploadsManager from './UploadsManager';
 import SitePhotosManager from './SitePhotosManager';
 
-type Phase = 'email' | 'requesting' | 'code' | 'verifying' | 'loading-matches' | 'matches' | 'potw' | 'photos' | 'schedule' | 'uploads' | 'access' | 'analytics' | 'loading-detail' | 'detail' | 'error' | 'signed-out';
+type Phase = 'email' | 'requesting' | 'code' | 'verifying' | 'loading-matches' | 'matches' | 'potw' | 'photos' | 'schedule' | 'uploads' | 'access' | 'analytics' | 'player-stats' | 'loading-detail' | 'detail' | 'error' | 'signed-out';
 
 const REDIRECT_SECONDS = 5;
 
@@ -141,6 +143,8 @@ interface AdminPanelProps {
   photosData: AdminSitePhotosData;
   /** Build-time season of each availability match, for the season picker. */
   matchSeasons: AdminMatchSeasons;
+  /** Build-time per-match performance records for the Player stats tab. */
+  playerStats: PlayerAnalyticsData;
 }
 
 /** Picker value for matches that aren't in any schedule file (shown only when there are some). */
@@ -154,7 +158,7 @@ const seasonLabel = (season: string) =>
         .map((part) => (/^\d+$/.test(part) ? part : part.charAt(0) + part.slice(1).toLowerCase()))
         .join(' ');
 
-export default function AdminPanel({ potwData, photosData, matchSeasons }: AdminPanelProps) {
+export default function AdminPanel({ potwData, photosData, matchSeasons, playerStats }: AdminPanelProps) {
   const [phase, setPhase] = useState<Phase>('email');
   const [session, setSession] = useState<Session | null>(null);
   const [emailInput, setEmailInput] = useState('');
@@ -545,7 +549,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
           </p>
         )}
 
-        {canPublishPotw && (phase === 'matches' || phase === 'potw' || phase === 'photos' || phase === 'schedule' || phase === 'uploads' || phase === 'access' || phase === 'analytics') && (
+        {canPublishPotw && (phase === 'matches' || phase === 'potw' || phase === 'photos' || phase === 'schedule' || phase === 'uploads' || phase === 'access' || phase === 'analytics' || phase === 'player-stats') && (
           <div className="ad-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={phase === 'matches'} className={phase === 'matches' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('matches')}>
               Availability
@@ -568,6 +572,9 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
             <button type="button" role="tab" aria-selected={phase === 'analytics'} className={phase === 'analytics' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('analytics')}>
               Analytics
             </button>
+            <button type="button" role="tab" aria-selected={phase === 'player-stats'} className={phase === 'player-stats' ? 'ad-tab ad-tab--active' : 'ad-tab'} onClick={() => setPhase('player-stats')}>
+              Player stats
+            </button>
           </div>
         )}
 
@@ -576,6 +583,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons }: Admin
         {phase === 'uploads' && session && canPublishPotw && <UploadsManager sessionToken={session.token} onSessionExpired={expireSession} />}
         {phase === 'access' && session && canPublishPotw && <AccessManager sessionToken={session.token} onSessionExpired={expireSession} />}
         {phase === 'analytics' && session && canPublishPotw && <AnalyticsManager sessionToken={session.token} onSessionExpired={expireSession} />}
+        {phase === 'player-stats' && session && canPublishPotw && <PlayerStatsManager data={playerStats} />}
         {phase === 'schedule' && session && canPublishPotw && <ScheduleManager scorecardDates={potwData.matches.map((match) => `${match.season}/${match.date}`)} sessionToken={session.token} onSessionExpired={expireSession} />}
 
         {phase === 'matches' && (

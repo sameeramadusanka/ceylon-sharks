@@ -1450,3 +1450,379 @@
   line-height: 1.5;
   margin: 20px 0 0;
 }
+
+/* Player stats tab */
+.ad-ps-controls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 16px;
+}
+
+.ad-ps-controls .ad-field {
+  margin-bottom: 0;
+}
+
+.ad-ps-note {
+  color: var(--ad-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.ad-ps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ad-ps-row {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ad-line);
+  color: var(--ad-paper);
+  cursor: pointer;
+  display: grid;
+  font-family: inherit;
+  gap: 8px;
+  padding: 14px 0;
+  text-align: left;
+  width: 100%;
+}
+
+.ad-ps-row:hover .ad-ps-row__name {
+  color: var(--ad-amber);
+}
+
+.ad-ps-row:focus-visible {
+  outline: 2px solid var(--ad-amber);
+  outline-offset: 2px;
+}
+
+.ad-ps-row__head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+}
+
+.ad-ps-row__name {
+  font-family: var(--ad-serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ad-ps-row__meta {
+  color: var(--ad-muted);
+  font-family: var(--ad-mono);
+  font-size: 11px;
+}
+
+.ad-ps-line {
+  align-items: center;
+  display: grid;
+  font-size: 13px;
+  gap: 4px 10px;
+  grid-template-columns: 36px 1fr auto auto;
+}
+
+.ad-ps-line__tag {
+  color: var(--ad-muted);
+  font-family: var(--ad-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ad-ps-line__stats {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.ad-ps-line__stats--none {
+  color: var(--ad-muted);
+  grid-column: 2 / -1;
+}
+
+.ad-ps-line__recent {
+  color: var(--ad-muted);
+  display: block;
+  font-family: var(--ad-mono);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.ad-ps-spark polyline {
+  fill: none;
+  stroke: var(--ad-amber);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.ad-ps-spark circle {
+  fill: var(--ad-amber);
+}
+
+.ad-ps-spark--empty {
+  display: inline-block;
+  width: 68px;
+}
+
+.ad-ps-trend {
+  font-family: var(--ad-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.ad-ps-trend--up {
+  color: var(--ad-green);
+}
+
+.ad-ps-trend--down {
+  color: var(--ad-red);
+}
+
+.ad-ps-trend--flat {
+  color: var(--ad-muted);
+}
+
+.ad-schedule-section__title .ad-ps-trend {
+  margin-left: 8px;
+}
+
+.ad-ps-subtitle {
+  color: var(--ad-paper);
+  font-family: var(--ad-serif);
+  font-size: 14px;
+  font-weight: 500;
+  margin: 24px 0 8px;
+}
+
+.ad-ps-tiles {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+
+.ad-ps-tile {
+  background: #0f1011;
+  border: 1px solid var(--ad-line);
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+
+.ad-ps-tile dt {
+  color: var(--ad-muted);
+  font-family: var(--ad-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ad-ps-tile dd {
+  font-family: var(--ad-serif);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.ad-ps-legend {
+  color: var(--ad-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 6px 16px;
+  margin-bottom: 6px;
+}
+
+.ad-ps-legend span {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.ad-ps-swatch {
+  background: var(--ad-amber);
+  border-radius: 2px;
+  display: inline-block;
+  height: 10px;
+  width: 10px;
+}
+
+.ad-ps-swatch--muted {
+  background: rgba(255, 83, 16, 0.35);
+  box-shadow: inset 0 0 0 1px var(--ad-amber);
+}
+
+.ad-ps-swatch--dashed {
+  background: none;
+  border-top: 2px dashed var(--ad-paper);
+  border-radius: 0;
+  height: 0;
+  width: 16px;
+}
+
+.ad-ps-swatch--dot {
+  border-radius: 50%;
+}
+
+.ad-ps-chart {
+  width: 100%;
+}
+
+.ad-ps-chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.ad-ps-chart__grid {
+  stroke: var(--ad-line);
+  stroke-width: 1;
+}
+
+.ad-ps-chart__tick {
+  fill: var(--ad-muted);
+  font-family: var(--ad-mono);
+  font-size: 10px;
+}
+
+.ad-ps-chart__bar {
+  fill: var(--ad-amber);
+}
+
+.ad-ps-chart__bar--muted {
+  fill: rgba(255, 83, 16, 0.35);
+  stroke: var(--ad-amber);
+  stroke-width: 1;
+}
+
+.ad-ps-chart__line {
+  fill: none;
+  stroke: var(--ad-amber);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.ad-ps-chart__dot {
+  fill: var(--ad-amber);
+  stroke: #1a1c1d;
+  stroke-width: 2;
+}
+
+.ad-ps-chart__reference {
+  stroke: var(--ad-paper);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+
+.ad-ps-chart__reference-label,
+.ad-ps-chart__peak {
+  fill: var(--ad-paper);
+  font-family: var(--ad-mono);
+  font-size: 10px;
+}
+
+.ad-ps-chart__hover {
+  fill: rgba(248, 249, 247, 0.06);
+}
+
+.ad-ps-chart__hit {
+  cursor: pointer;
+  fill: transparent;
+}
+
+.ad-ps-readout {
+  color: var(--ad-muted);
+  font-size: 13px;
+  margin: 6px 0 0;
+  min-height: 1.4em;
+}
+
+.ad-ps-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ad-ps-bars__row {
+  align-items: center;
+  border-bottom: 1px solid var(--ad-line);
+  display: grid;
+  gap: 4px 10px;
+  grid-template-columns: 72px 1fr 44px;
+  padding: 9px 0;
+}
+
+.ad-ps-bars__label {
+  font-size: 13px;
+}
+
+.ad-ps-bars__track {
+  background: rgba(248, 249, 247, 0.06);
+  border-radius: 4px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.ad-ps-bars__fill {
+  background: var(--ad-amber);
+  border-radius: 0 4px 4px 0;
+  display: block;
+  height: 100%;
+}
+
+.ad-ps-bars__value {
+  font-family: var(--ad-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ad-ps-bars__detail {
+  color: var(--ad-muted);
+  font-size: 12px;
+  grid-column: 2 / -1;
+}
+
+.ad-ps-table-wrap {
+  overflow-x: auto;
+}
+
+.ad-ps-log td,
+.ad-ps-log th {
+  padding-right: 12px;
+  white-space: nowrap;
+}
+
+.ad-ps-log td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .ad-ps-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .ad-ps-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ad-ps-line {
+    grid-template-columns: 36px 1fr auto;
+  }
+
+  .ad-ps-line .ad-ps-trend {
+    grid-column: 2 / -1;
+  }
+
+  .ad-ps-bars__row {
+    grid-template-columns: 64px 1fr 40px;
+  }
+}
