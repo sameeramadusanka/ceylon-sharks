@@ -26,9 +26,10 @@ function scorecard(date: string, opponent = 'Lightning Hawks') {
 }
 
 function state(overrides: Partial<SeasonState> = {}): SeasonState {
-  // Match 9 isn't on the site yet in these tests: results stop at 8.
+  // The season as it stood before Match 9: results stop at 8. (Only earlier matches are kept, so
+  // matches played after it, which the real results file gains over time, can't shift the numbering.)
   const results = clone(RESULTS);
-  results.season.matches = results.season.matches.filter((entry) => entry.id !== 9);
+  results.season.matches = results.season.matches.filter((entry) => entry.id < 9);
   return {
     schedule: { path: `public/upcoming_schedules/${SEASON}__SCHEDULE__2026.json`, json: clone(SCHEDULE) },
     results: { path: `public/season_results/${SEASON}/${SEASON}__RESULTS__2026.json`, json: results },

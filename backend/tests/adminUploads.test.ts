@@ -52,7 +52,8 @@ const read = (path: string) => readFileSync(fileURLToPath(new URL(`../../public/
 const MATCH_9 = JSON.parse(read(`score_cards/${SEASON}/${SEASON}__MATCH-9__2026-11-28.json`));
 const RESULTS_WITHOUT_9 = (() => {
   const results = JSON.parse(read(`season_results/${SEASON}/${SEASON}__RESULTS__2026.json`));
-  results.season.matches = results.season.matches.filter((entry: { id: number }) => entry.id !== 9);
+  // Only matches before 9: later ones, added to the real file over time, would shift the numbering.
+  results.season.matches = results.season.matches.filter((entry: { id: number }) => entry.id < 9);
   return JSON.stringify(results);
 })();
 const SCHEDULE_PATH = `public/upcoming_schedules/${SEASON}__SCHEDULE__2026.json`;
