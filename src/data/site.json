@@ -154,5 +154,30 @@
     "toggleNavigation": "Toggle navigation",
     "closeProfile": "Close player profile",
     "closeScorecard": "Close scorecard"
+  },
+  "performances": {
+    "pageTitle": "Player Performances | {team}",
+    "description": "Every {team} player's batting, bowling and fielding, worked out from the match scorecards.",
+    "kicker": "{team} · Player performances",
+    "heading": "Every run, wicket and catch.",
+    "intro": "Season stats for every player, worked out from the match scorecards. Tap a column to sort, or a name to see that player's full record.",
+    "backToSite": "Back to {team}",
+    "allPlayers": "All players",
+    "qualifiedOnly": "Only players with {count}+ innings",
+    "qualifiedOnlyBowling": "Only bowlers with {count}+ spells",
+    "qualifierNote": "Average, strike rate and economy leaders need at least {count} innings or spells.",
+    "profileTitle": "{player} · Performances | {team}",
+    "profileDescription": "{player}'s batting, bowling and fielding record for {team}.",
+    "career": "All seasons",
+    "recentForm": "Recent form",
+    "recentFormEmpty": "No innings yet.",
+    "bySeason": "Season by season",
+    "personalBests": "Personal bests",
+    "howOut": "How they got out",
+    "matchLog": "Match by match",
+    "viewScorecard": "Scorecard",
+    "noBatting": "Hasn't batted yet.",
+    "noBowling": "Hasn't bowled yet.",
+    "notOutsNote": "* not out"
   }
 }

@@ -1,0 +1,63 @@
+---
+// Shell for the /performances pages: <head>, header and footer. These pages are public but
+// not linked from the homepage nav, so they ask search engines not to index them.
+import GoogleAnalytics from '../GoogleAnalytics.astro';
+import team from '../../data/team.json';
+import site from '../../data/site.json';
+import '../../styles/global.css';
+import '../../styles/performances.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** This page's path relative to the site root, e.g. performances/1156319/. */
+  pagePath: string;
+}
+
+const { title, description, pagePath } = Astro.props;
+const copy = site.performances;
+const fill = (template: string, values: Record<string, string>) => Object.entries(values).reduce((result, [key, value]) => result.replaceAll(`{${key}}`, value), template);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sitePath = (path: string) => `${base}/${path.replace(/^\/+/, '')}`;
+const pageUrl = new URL(sitePath(pagePath), Astro.site).toString();
+const image = new URL(sitePath('/brand/Open-graph-image.png'), Astro.site).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111b4f" />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="icon" type="image/png" href={sitePath('/brand/favicon.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={team.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+    <GoogleAnalytics />
+  </head>
+  <body class="perf-page">
+    <header class="perf-header">
+      <a class="brand" href={sitePath('/performances/')}>
+        <img class="brand-mark" src={sitePath(site.assets.logoImage)} alt="" />
+        <span><b>{team.shortName.toUpperCase()}</b><small>PERFORMANCES</small></span>
+      </a>
+      <a class="perf-header__link" href={sitePath('/')}>{fill(copy.backToSite, { team: team.shortName })} →</a>
+    </header>
+    <main class="perf-main">
+      <slot />
+    </main>
+    <footer class="perf-footer">
+      <span>{site.footer.copyrightPrefix} {new Date().getFullYear()} {team.name}</span>
+      <a href={sitePath('/')}>{fill(copy.backToSite, { team: team.name })} →</a>
+    </footer>
+  </body>
+</html>
