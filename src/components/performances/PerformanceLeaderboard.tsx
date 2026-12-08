@@ -43,10 +43,10 @@ interface Props {
   copy: Copy;
 }
 
-const TABS: { value: Tab; label: string; hint: string }[] = [
-  { value: 'batting', label: 'Batting', hint: 'Runs · Avg' },
-  { value: 'bowling', label: 'Bowling', hint: 'Wkts · Econ' },
-  { value: 'fielding', label: 'Fielding', hint: 'Catches · ROs' },
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'batting', label: 'Batting' },
+  { value: 'bowling', label: 'Bowling' },
+  { value: 'fielding', label: 'Fielding' },
 ];
 
 const dismissals = (summary: PlayerSummary) => summary.fielding.catches + summary.fielding.runOuts + summary.fielding.stumpings;
@@ -219,8 +219,7 @@ export default function PerformanceLeaderboard({ data, profiles, basePath, copy 
           <div className="perf-tabs" role="tablist" aria-labelledby="perf-tab-label">
             {TABS.map((entry) => (
               <button key={entry.value} type="button" role="tab" aria-selected={entry.value === tab} className={entry.value === tab ? 'is-active' : ''} onClick={() => chooseTab(entry.value)}>
-                <span className="perf-tab__name">{entry.label}</span>
-                <span className="perf-tab__hint">{entry.hint}</span>
+                {entry.label}
               </button>
             ))}
           </div>
