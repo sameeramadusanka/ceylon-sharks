@@ -120,9 +120,17 @@ a { color: inherit; text-decoration: none; }
 .potw-caption { color: #5f6470; font-size: 14px; line-height: 1.8; margin: 32px 0 0; max-width: 460px; }
 .potw-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
 .potw-archive { border-top: 1px solid var(--line); margin-top: 80px; padding-top: 34px; }
-.potw-archive h3 { color: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: .14em; margin: 0 0 22px; text-transform: uppercase; }
-.potw-archive-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.potw-archive-item { display: grid; gap: 10px; }
+.potw-archive-head { align-items: center; display: flex; gap: 16px; justify-content: space-between; margin: 0 0 22px; min-height: 36px; }
+.potw-archive h3 { color: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: .14em; margin: 0; text-transform: uppercase; }
+/* Previous winners: one horizontal row at every width, so a long season never stacks into rows. Arrows move it on
+   wider screens (mice can't swipe); phones swipe, with the row bleeding to the screen edges (see the 800px rules). */
+.potw-archive-nav { display: flex; gap: 8px; }
+.potw-archive-nav button { align-items: center; background: transparent; border: 1px solid var(--line); color: var(--ink); cursor: pointer; display: flex; height: 36px; justify-content: center; transition: background .2s, color .2s, opacity .2s; width: 36px; }
+.potw-archive-nav button:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+.potw-archive-nav button:disabled { cursor: default; opacity: .3; }
+.potw-archive-list { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.potw-archive-list::-webkit-scrollbar { display: none; }
+.potw-archive-item { align-content: start; display: grid; flex: 0 0 170px; gap: 10px; scroll-snap-align: start; }
 .potw-archive-item img { aspect-ratio: 9 / 16; display: block; object-fit: cover; transition: opacity .2s; width: 100%; }
 .potw-archive-item:hover img { opacity: .85; }
 .potw-archive-item b { display: block; font-family: var(--serif); font-size: 15px; font-weight: 500; letter-spacing: -.03em; }
@@ -132,10 +140,11 @@ a { color: inherit; text-decoration: none; }
   .potw-feature { gap: 36px; grid-template-columns: 1fr; margin-top: 48px; }
   .potw-poster { margin: 0 auto; max-width: 360px; width: 100%; }
   .potw-archive { margin-top: 56px; }
-  /* Previous winners: one swipeable row instead of a stacked grid. The row bleeds to the screen edges and a part of the next poster peeks in to show it scrolls. */
-  .potw-archive-list { display: flex; gap: 12px; margin: 0 -20px; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 20px 6px; scroll-padding-inline: 20px; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .potw-archive-list::-webkit-scrollbar { display: none; }
-  .potw-archive-item { align-content: start; flex: 0 0 min(42%, 180px); scroll-snap-align: start; }
+  /* Phones and tablets swipe: the row bleeds to the screen edges and a part of the next poster peeks in to show it scrolls. */
+  .potw-archive-head { min-height: 0; }
+  .potw-archive-nav { display: none; }
+  .potw-archive-list { gap: 12px; margin: 0 -20px; padding: 0 20px 6px; scroll-padding-inline: 20px; }
+  .potw-archive-item { flex: 0 0 min(42%, 180px); }
 }
 @media (max-width: 470px) {
   .potw-actions .button { flex: 1 1 100%; justify-content: center; }

@@ -61,6 +61,8 @@
     "share": "Share",
     "linkCopied": "Link copied",
     "previousWinners": "Players of the Season",
+    "previousWinnersBack": "Show earlier winners",
+    "previousWinnersForward": "Show more winners",
     "posterAltTemplate": "{player} - Player of the Week poster, {team} vs {opponent}, {date}",
     "shareTitleTemplate": "{player} - Player of the Week | {team}",
     "pageKicker": "{team} · Player of the Week",

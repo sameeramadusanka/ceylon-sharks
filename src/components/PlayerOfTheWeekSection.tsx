@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Share2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
 import team from '../data/team.json';
 import site from '../data/site.json';
 import type { PlayerOfTheWeekEntry } from '../lib/playerOfTheWeek';
@@ -25,6 +25,34 @@ export function posterAlt(entry: PlayerOfTheWeekEntry) {
 export default function PlayerOfTheWeekSection({ entries, label, onViewProfile, onViewScoreCard }: Props) {
   const [shareState, setShareState] = useState<'idle' | 'copied'>('idle');
   const [current, ...previous] = entries;
+  // Previous winners are one horizontal row at every width; on wider screens these say whether the arrows can move it.
+  const archiveRef = useRef<HTMLDivElement>(null);
+  const [canScroll, setCanScroll] = useState({ back: false, forward: false });
+
+  useEffect(() => {
+    const list = archiveRef.current;
+    if (!list) return undefined;
+    const update = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      setCanScroll({ back: list.scrollLeft > 1, forward: list.scrollLeft < max - 1 });
+    };
+    update();
+    list.addEventListener('scroll', update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    return () => {
+      list.removeEventListener('scroll', update);
+      observer.disconnect();
+    };
+  }, [previous.length]);
+
+  /** Moves the row by most of its visible width, so one poster stays in view for context. */
+  const scrollArchive = (direction: 1 | -1) => {
+    const list = archiveRef.current;
+    if (!list) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    list.scrollBy({ left: direction * list.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
 
   useEffect(() => {
     if (shareState !== 'copied') return undefined;
@@ -85,8 +113,20 @@ export default function PlayerOfTheWeekSection({ entries, label, onViewProfile, 
 
         {previous.length > 0 && (
           <div className="potw-archive">
-            <h3>{copy.previousWinners}</h3>
-            <div className="potw-archive-list">
+            <div className="potw-archive-head">
+              <h3>{copy.previousWinners}</h3>
+              {(canScroll.back || canScroll.forward) && (
+                <div className="potw-archive-nav">
+                  <button type="button" onClick={() => scrollArchive(-1)} disabled={!canScroll.back} aria-label={copy.previousWinnersBack}>
+                    <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button type="button" onClick={() => scrollArchive(1)} disabled={!canScroll.forward} aria-label={copy.previousWinnersForward}>
+                    <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="potw-archive-list" ref={archiveRef}>
               {previous.map((entry) => (
                 <a className="potw-archive-item" href={sitePath(entry.pagePath)} key={entry.date}>
                   <img src={entry.thumbnail} alt="" loading="lazy" decoding="async" />
