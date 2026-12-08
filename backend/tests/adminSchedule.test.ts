@@ -76,7 +76,7 @@ const scheduleFile = () => ({
   matches: [stored('2026-12-05', '4:30 PM', 'Sengkang Tigers', 'Ceylon Sharks', 'BCG'), stored('2026-12-12', '9:45 AM', 'Royal Strikers', 'Ceylon Sharks')],
 });
 
-const semiFinal = { format: 'Semi Final', opponent: 'Cool Stars', date: '2026-12-19', time: '2:15 PM', ground: 'KRJ' } as const;
+const semiFinal = { format: 'Semi Final', opponent: 'Cool Stars', date: '2026-12-19', time: '2:15 PM', ground: 'KRC' } as const;
 
 /** Invitation records by action ID, as the ScheduledActions table would return them. */
 let actions: Record<string, Record<string, unknown>> = {};
@@ -156,7 +156,7 @@ describe('adminSchedule handler', () => {
     expect(seasons[0].matches[0]).toMatchObject({ key: '2026-12-05|Sengkang Tigers|Ceylon Sharks', format: 'League', ground: 'BCG', time: '4:30 PM' });
     expect(seasons[1].matches).toEqual([]);
     expect(body.opponents).toEqual(['Royal Strikers', 'Sengkang Tigers']);
-    expect(body.grounds).toEqual(['SCL1', 'SCL2', 'SCL3', 'SCL4', 'SCL5', 'BCG', 'KRJ']);
+    expect(body.grounds).toEqual(['SCL1', 'SCL2', 'SCL3', 'SCL4', 'SCL5', 'BCG', 'KRC']);
     expect(github.commitFiles).not.toHaveBeenCalled();
   });
 
@@ -167,7 +167,7 @@ describe('adminSchedule handler', () => {
     const { path, json } = committedFile();
     expect(path).toBe(SCHEDULE_PATH);
     expect(json.matches.map((match) => match.date)).toEqual(['2026-12-05', '2026-12-12', '2026-12-19']);
-    expect(json.matches[2]).toMatchObject({ matchType: 'Semi Final', teamOne: 'Ceylon Sharks', teamTwo: 'Cool Stars', ground: 'KRJ', time: '2:15 PM', status: 'Scheduled', result: null });
+    expect(json.matches[2]).toMatchObject({ matchType: 'Semi Final', teamOne: 'Ceylon Sharks', teamTwo: 'Cool Stars', ground: 'KRC', time: '2:15 PM', status: 'Scheduled', result: null });
     expect((github.commitFiles.mock.calls[0][0] as { message: string }).message).toContain('Add Semi Final vs Cool Stars on 2026-12-19');
     // The response carries the updated schedule so the panel needn't reload.
     expect((body.seasons as { matches: unknown[] }[])[0].matches).toHaveLength(3);

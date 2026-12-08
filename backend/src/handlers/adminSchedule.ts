@@ -27,7 +27,7 @@ import type { ManualInvitationEvent } from './coordinator.js';
 // manualInvitation.ts for when that's allowed and when it then closes).
 
 export const CLUB_NAME = 'Ceylon Sharks';
-export const GROUNDS = ['SCL1', 'SCL2', 'SCL3', 'SCL4', 'SCL5', 'BCG', 'KRJ'] as const;
+export const GROUNDS = ['SCL1', 'SCL2', 'SCL3', 'SCL4', 'SCL5', 'BCG', 'KRC'] as const;
 
 const SCHEDULE_FOLDER = 'public/upcoming_schedules';
 const SEASON = /^\d{4}_[A-Z0-9]+(?:_[A-Z0-9]+)*$/;
