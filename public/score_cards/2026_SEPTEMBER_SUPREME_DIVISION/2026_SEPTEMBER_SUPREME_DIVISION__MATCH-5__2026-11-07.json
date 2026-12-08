@@ -56,7 +56,7 @@
           "dismissal": {
             "type": "CAUGHT",
             "fielder": "Sameera Perera",
-            "bowler": "Sameera Perera"
+            "bowler": "Chamara Jayalath"
           },
           "runs": 11,
           "balls": 23,
@@ -228,15 +228,15 @@
           "economy": 10.00
         },
         {
-          "player": "Sameera Perera",
-          "overs": "2",
+          "player": "Chamara Jayalath",
+          "overs": "3",
           "maidens": 0,
-          "runs": 18,
+          "runs": 27,
           "wickets": 1,
           "wides": 0,
           "noBalls": 1,
           "hattricks": 0,
-          "dotBalls": 6,
+          "dotBalls": 8,
           "economy": 9.00
         },
         {
@@ -250,18 +250,6 @@
           "hattricks": 0,
           "dotBalls": 11,
           "economy": 7.67
-        },
-        {
-          "player": "Chamara Jayalath",
-          "overs": "1",
-          "maidens": 0,
-          "runs": 9,
-          "wickets": 0,
-          "wides": 0,
-          "noBalls": 0,
-          "hattricks": 0,
-          "dotBalls": 2,
-          "economy": 9.00
         }
       ],
       "fallOfWickets": [

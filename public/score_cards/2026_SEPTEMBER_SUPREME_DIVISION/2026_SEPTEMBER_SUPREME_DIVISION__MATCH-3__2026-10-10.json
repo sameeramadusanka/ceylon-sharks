@@ -343,7 +343,7 @@
           "dismissal": {
             "type": "CAUGHT",
             "fielder": "Hasanka C",
-            "bowler": "Sameera P"
+            "bowler": "Thameera M"
           },
           "runs": 2,
           "balls": 5,
@@ -369,7 +369,7 @@
           "dismissal": {
             "type": "CAUGHT",
             "fielder": "Hasanka C",
-            "bowler": "Sameera P"
+            "bowler": "Thameera M"
           },
           "runs": 0,
           "balls": 6,
@@ -504,16 +504,16 @@
           "economy": "3.33"
         },
         {
-          "player": "Sameera Perera",
-          "overs": "2",
+          "player": "Thameera Muthukumarana",
+          "overs": "2.3",
           "maidens": 0,
           "runs": 17,
-          "wickets": 2,
+          "wickets": 3,
           "wides": 7,
           "noBalls": 0,
           "hattricks": 0,
-          "dotBalls": 7,
-          "economy": "8.50"
+          "dotBalls": 10,
+          "economy": "6.80"
         },
         {
           "player": "Chamara Jayalath",
@@ -550,18 +550,6 @@
           "hattricks": 0,
           "dotBalls": 12,
           "economy": "9.00"
-        },
-        {
-          "player": "Thameera Muthukumarana",
-          "overs": "0.3",
-          "maidens": 0,
-          "runs": 0,
-          "wickets": 1,
-          "wides": 0,
-          "noBalls": 0,
-          "hattricks": 0,
-          "dotBalls": 3,
-          "economy": "0.00"
         }
       ],
       "fallOfWickets": [
