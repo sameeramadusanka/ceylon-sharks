@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ALL_SEASONS, ballsToOvers, scopeData, summarisePlayers, type PlayerAnalyticsData, type PlayerSummary } from '../../lib/playerAnalytics';
-import { QUALIFYING_INNINGS, initials, inningsText, one, seasonLabel, spellText, two, type PerformanceProfile } from '../../lib/performances';
+import { QUALIFYING_INNINGS, initials, inningsText, one, seasonLabel, shortSeasonLabel, spellText, two, type PerformanceProfile } from '../../lib/performances';
 
 // The /performances leaderboard: season switcher, batting/bowling/fielding tabs, leader
 // cards and a sortable table. Everything is re-worked in the browser from the build-time
@@ -43,10 +43,10 @@ interface Props {
   copy: Copy;
 }
 
-const TABS: { value: Tab; label: string }[] = [
-  { value: 'batting', label: 'Batting' },
-  { value: 'bowling', label: 'Bowling' },
-  { value: 'fielding', label: 'Fielding' },
+const TABS: { value: Tab; label: string; hint: string }[] = [
+  { value: 'batting', label: 'Batting', hint: 'Runs · Avg' },
+  { value: 'bowling', label: 'Bowling', hint: 'Wkts · Econ' },
+  { value: 'fielding', label: 'Fielding', hint: 'Catches · ROs' },
 ];
 
 const dismissals = (summary: PlayerSummary) => summary.fielding.catches + summary.fielding.runOuts + summary.fielding.stumpings;
@@ -114,6 +114,9 @@ const LEADERS: Record<Tab, Leader[]> = {
     { label: 'Most dismissals', value: dismissals, display: (s) => String(dismissals(s)) },
   ],
 };
+
+/** "Sep 2026" - short enough that every season chip fits on one phone-width row. */
+const chipLabel = (season: string) => (season === ALL_SEASONS ? seasonLabel(season) : shortSeasonLabel(season).replace(/^(\w{3})\w*/, '$1'));
 
 const fill = (template: string, values: Record<string, string | number>) => Object.entries(values).reduce((result, [key, value]) => result.replaceAll(`{${key}}`, String(value)), template);
 
@@ -201,19 +204,26 @@ export default function PerformanceLeaderboard({ data, profiles, basePath, copy 
   return (
     <div className="perf-board">
       <div className="perf-controls">
-        <div className="perf-seasons" role="group" aria-label="Season">
-          {seasons.map((value) => (
-            <button key={value} type="button" className={value === season ? 'is-active' : ''} aria-pressed={value === season} onClick={() => setSeason(value)}>
-              {seasonLabel(value)}
-            </button>
-          ))}
+        <div className="perf-control">
+          <span className="perf-control__label" id="perf-season-label">Season</span>
+          <div className="perf-seasons" role="group" aria-labelledby="perf-season-label">
+            {seasons.map((value) => (
+              <button key={value} type="button" title={seasonLabel(value)} className={value === season ? 'is-active' : ''} aria-pressed={value === season} onClick={() => setSeason(value)}>
+                {chipLabel(value)}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="perf-tabs" role="tablist" aria-label="Discipline">
-          {TABS.map((entry) => (
-            <button key={entry.value} type="button" role="tab" aria-selected={entry.value === tab} className={entry.value === tab ? 'is-active' : ''} onClick={() => chooseTab(entry.value)}>
-              {entry.label}
-            </button>
-          ))}
+        <div className="perf-control">
+          <span className="perf-control__label" id="perf-tab-label">Stats</span>
+          <div className="perf-tabs" role="tablist" aria-labelledby="perf-tab-label">
+            {TABS.map((entry) => (
+              <button key={entry.value} type="button" role="tab" aria-selected={entry.value === tab} className={entry.value === tab ? 'is-active' : ''} onClick={() => chooseTab(entry.value)}>
+                <span className="perf-tab__name">{entry.label}</span>
+                <span className="perf-tab__hint">{entry.hint}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
