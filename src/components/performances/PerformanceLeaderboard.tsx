@@ -78,7 +78,7 @@ const COLUMNS: Record<Tab, Column[]> = {
     { key: 'average', label: 'Avg', title: 'Bowling average (runs per wicket)', value: (s) => s.bowling.average, display: (s) => two(s.bowling.average), lowFirst: true },
     { key: 'economy', label: 'Econ', title: 'Economy (runs per over)', value: (s) => s.bowling.economy, display: (s) => two(s.bowling.economy), lowFirst: true },
     { key: 'strikeRate', label: 'SR', title: 'Strike rate (balls per wicket)', value: (s) => s.bowling.strikeRate, display: (s) => one(s.bowling.strikeRate), lowFirst: true },
-    { key: 'dotPercent', label: 'Dot %', title: 'Dot ball percentage', value: (s) => s.bowling.dotPercent, display: (s) => (s.bowling.dotPercent === null ? '–' : `${Math.round(s.bowling.dotPercent)}`) },
+    { key: 'dotBalls', label: 'Dots', title: 'Dot balls bowled', value: (s) => s.bowling.dotBalls, display: (s) => String(s.bowling.dotBalls) },
     { key: 'extras', label: 'Wd+Nb', title: 'Wides and no-balls bowled', value: (s) => s.bowling.wides + s.bowling.noBalls, display: (s) => String(s.bowling.wides + s.bowling.noBalls), lowFirst: true },
   ],
   fielding: [
