@@ -6,6 +6,7 @@ import { createGithubClient, GithubApiError, type GithubClient } from '../github
 import { getGithubToken, resetGithubTokenCache } from '../github/githubToken.js';
 import { logger } from '../logger.js';
 import { computeMatchId } from '../matchId.js';
+import { formatName, MATCH_FORMATS, normalizeTime } from '../matchFormats.js';
 import { planManualInvitation } from '../manualInvitation.js';
 import { closureDeadline } from '../time.js';
 import { claimManualInvitation, createDocumentClient, getAction, markActionFailed, type InvitationDelivery, type ManualInvitationMatch } from '../repositories/scheduledActionsRepository.js';
@@ -26,7 +27,6 @@ import type { ManualInvitationEvent } from './coordinator.js';
 // manualInvitation.ts for when that's allowed and when it then closes).
 
 export const CLUB_NAME = 'Ceylon Sharks';
-export const MATCH_FORMATS = ['League', 'QF1', 'QF2', 'Quarter Final', 'Semi Final', 'Final'] as const;
 export const GROUNDS = ['SCL1', 'SCL2', 'SCL3', 'SCL4', 'SCL5', 'BCG', 'KRJ'] as const;
 
 const SCHEDULE_FOLDER = 'public/upcoming_schedules';
@@ -38,7 +38,8 @@ const DateSchema = z
   .refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value), 'Invalid date');
 
 const MatchInputSchema = z.object({
-  format: z.enum(MATCH_FORMATS),
+  // An older name (QF1/QF2) still saves, under its new name.
+  format: z.preprocess((value) => (typeof value === 'string' ? formatName(value) : value), z.enum(MATCH_FORMATS)),
   opponent: z
     .string()
     .trim()
@@ -46,7 +47,8 @@ const MatchInputSchema = z.object({
     .max(60)
     .refine((value) => value.toLowerCase() !== CLUB_NAME.toLowerCase(), `can't be ${CLUB_NAME}`),
   date: DateSchema,
-  time: z.string().trim().regex(/^(1[0-2]|[1-9]):[0-5]\d (AM|PM)$/, 'must look like 9:45 AM'),
+  // A preset slot or a time typed by hand; stored as "9:45 AM" like the rest of the file.
+  time: z.preprocess((value) => (typeof value === 'string' ? normalizeTime(value) : value), z.string().regex(/^(1[0-2]|[1-9]):[0-5]\d (AM|PM)$/, 'must look like 9:45 AM')),
   ground: z.enum(GROUNDS),
 });
 
@@ -133,7 +135,7 @@ export function opponentOf(match: Pick<StoredMatch, 'teamOne' | 'teamTwo'>): str
 }
 
 export function toScheduleItem(match: StoredMatch): ScheduleItem {
-  return { key: matchKey(match), format: match.matchType, opponent: opponentOf(match), date: match.date, time: match.time, ground: match.ground, status: match.status };
+  return { key: matchKey(match), format: formatName(match.matchType), opponent: opponentOf(match), date: match.date, time: match.time, ground: match.ground, status: match.status };
 }
 
 /** "7:30 AM" -> minutes after midnight, for sorting; unknown formats sort last. */
@@ -294,7 +296,7 @@ export function toInvitationMatch(file: ScheduleFile, match: StoredMatch): Manua
     matchDate: match.date,
     time: match.time,
     opponent: opponentOf(match),
-    competition: match.matchType,
+    competition: formatName(match.matchType),
     ground: match.ground,
   };
 }

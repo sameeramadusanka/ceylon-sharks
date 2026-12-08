@@ -6,9 +6,18 @@ import { changeSchedule, fetchSchedule, type AdminApiError, type ScheduleChange,
 // date, time or ground. Each save is one commit to the season's schedule file,
 // which the site and the availability emails both read.
 
-/** Start times the league uses; an edited match keeps its own time even if it isn't one of these. */
+/** Start times the league uses; "Another time…" takes any other, and an edited match keeps its own time even if it isn't one of these. */
 const TIME_SLOTS = ['7:30 AM', '9:45 AM', '12:00 PM', '2:15 PM', '4:30 PM'];
 const OTHER_OPPONENT = '__other__';
+const OTHER_TIME = '__other__';
+
+/** "14:05" from a time input -> "2:05 PM", the form the schedule files use; '' if it isn't a time. */
+function toDisplayTime(value: string): string {
+  const parsed = value.match(/^(\d{2}):(\d{2})/);
+  if (!parsed) return '';
+  const hour = Number(parsed[1]);
+  return `${hour % 12 || 12}:${parsed[2]} ${hour < 12 ? 'AM' : 'PM'}`;
+}
 
 interface ScheduleManagerProps {
   /** `${season}/${date}` of every match with a scorecard on the site (build time), so today's played match counts as completed. */
@@ -17,7 +26,8 @@ interface ScheduleManagerProps {
   onSessionExpired: () => void;
 }
 
-type Draft = ScheduleMatchInput & { otherOpponent: string };
+/** otherTime is a time input's "HH:MM" (24-hour), used when `time` is OTHER_TIME. */
+type Draft = ScheduleMatchInput & { otherOpponent: string; otherTime: string };
 
 const seasonLabel = (season: string) =>
   season
@@ -45,7 +55,7 @@ function displayClosing(iso: string): string {
 }
 
 function emptyDraft(overview: ScheduleOverview): Draft {
-  return { format: overview.formats.find((format) => format !== 'League') ?? overview.formats[0] ?? '', opponent: '', otherOpponent: '', date: '', time: TIME_SLOTS[1], ground: overview.grounds[0] ?? '' };
+  return { format: overview.formats.find((format) => format !== 'League') ?? overview.formats[0] ?? '', opponent: '', otherOpponent: '', date: '', time: TIME_SLOTS[1], otherTime: '', ground: overview.grounds[0] ?? '' };
 }
 
 export default function ScheduleManager({ scorecardDates, sessionToken, onSessionExpired }: ScheduleManagerProps) {
@@ -95,14 +105,14 @@ export default function ScheduleManager({ scorecardDates, sessionToken, onSessio
     if (editing && editing !== 'new') names.add(editing.opponent);
     return [...names].sort((a, b) => a.localeCompare(b));
   }, [overview, editing]);
-  const timeChoices = draft && !TIME_SLOTS.includes(draft.time) && draft.time ? [...TIME_SLOTS, draft.time] : TIME_SLOTS;
+  const timeChoices = editing && editing !== 'new' && !TIME_SLOTS.includes(editing.time) && editing.time ? [...TIME_SLOTS, editing.time] : TIME_SLOTS;
 
   function openForm(match: ScheduleItem | 'new') {
     if (!overview) return;
     setEditing(match);
     setFormError('');
     setResult(null);
-    setDraft(match === 'new' ? emptyDraft(overview) : { format: match.format, opponent: match.opponent, otherOpponent: '', date: match.date, time: match.time, ground: match.ground });
+    setDraft(match === 'new' ? emptyDraft(overview) : { format: match.format, opponent: match.opponent, otherOpponent: '', date: match.date, time: match.time, otherTime: '', ground: match.ground });
   }
 
   function closeForm() {
@@ -134,7 +144,12 @@ export default function ScheduleManager({ scorecardDates, sessionToken, onSessio
       setFormError('Choose the opponent.');
       return;
     }
-    const match: ScheduleMatchInput = { format: draft.format, opponent, date: draft.date, time: draft.time, ground: draft.ground };
+    const time = draft.time === OTHER_TIME ? toDisplayTime(draft.otherTime) : draft.time;
+    if (!time) {
+      setFormError('Enter the start time.');
+      return;
+    }
+    const match: ScheduleMatchInput = { format: draft.format, opponent, date: draft.date, time, ground: draft.ground };
     submit(editing === 'new' ? { action: 'add', season, match } : { action: 'update', season, key: editing.key, match });
   }
 
@@ -366,7 +381,12 @@ export default function ScheduleManager({ scorecardDates, sessionToken, onSessio
                     {time}
                   </option>
                 ))}
+                <option value={OTHER_TIME}>Another time…</option>
               </select>
+              {/* Right under the dropdown, so it stays next to it when the fields stack on a phone. */}
+              {draft.time === OTHER_TIME && (
+                <input className="ad-schedule-other-time" type="time" aria-label="Exact start time" value={draft.otherTime} onChange={(event) => update('otherTime', event.target.value)} required />
+              )}
             </div>
             <div className="ad-field">
               <label htmlFor="ad-schedule-ground">Ground</label>
