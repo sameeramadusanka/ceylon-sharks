@@ -1,6 +1,6 @@
 # Ceylon Sharks Cricket Dashboard
 
-A responsive cricket club website built with Astro, React, and TypeScript. It's two independent parts: a statically generated dashboard presenting Ceylon Sharks' season results, squad, statistics, history, records and Player of the Week in a broadcast-inspired interface, and a separate admin and match-availability tool backed by a small serverless AWS backend.
+A responsive cricket club website built with Astro, React, and TypeScript. It's two independent parts: a statically generated dashboard presenting Ceylon Sharks' season results, squad, statistics, history, records, Player of the Week and detailed player performances in a broadcast-inspired interface, and a separate admin and match-availability tool backed by a small serverless AWS backend.
 
 New here? The [project wiki](docs/WIKI.md) walks through how the site works, how to add a season or upload results, and common pitfalls.
 
@@ -19,11 +19,21 @@ New here? The [project wiki](docs/WIKI.md) walks through how the site works, how
 - Responsive navigation, match filters, history image carousel, and collapsible history timeline
 - Player of the Week: the latest winner's poster for the selected season, with a caption and links to their profile and the match scorecard; earlier winners sit below under "Players of the Season" (a swipeable row on phones). Batting shows runs and balls only, e.g. `45* (32)`
 - A shareable page per winner at `/player-of-the-week/{date}/` (and `/player-of-the-week/` for the latest), with its own link preview so the poster shows when shared on WhatsApp or social media
+- Sponsors section above the footer, with logos from `src/assets/sponsors/` and names and links from `site.json` (hidden when there are none)
 - Facebook link in the footer
-- Google Analytics on the dashboard and Player of the Week pages
+- Google Analytics on the dashboard, Player of the Week and player performances pages
 - Favicon and Open Graph/Twitter social preview metadata using images in `public/brand/`
 - Static output with no backend or database of its own
 - A Content Security Policy on every page (set in `astro.config.mjs`) that only lets the site's own scripts and Google Analytics run, so injected scripts are blocked. A new outside service has to be added there
+
+### Player performances (static, unlinked)
+
+Detailed stats for every player at `/performances/`. The pages are public but deliberately not linked from the homepage nav, and ask search engines not to index them, so the link is shared with the squad directly. See [Player Performances](#player-performances) below.
+
+- Leaderboard: pick a season (Sep 2026, May 2026 or All seasons) and Batting, Bowling or Fielding with pill buttons. Leader cards show the top scorer, highest score, best average and strike rate, most sixes, most wickets, best figures, best economy, most dot balls, most catches and run-outs
+- A table sortable by any column (runs, average, strike rate, wickets, economy, dot balls, catches and more), with a "3+ innings/spells" filter so one big innings doesn't top the averages. The chosen season and tab stay in the link (`?season=…&tab=…`) so a table can be shared
+- A profile page for every player at `/performances/{playerId}/`: career totals, recent form (last 10 innings and spells), season-by-season figures, personal bests, how they got out, and every match they played with a link to its scorecard
+- Charts on each profile: runs per innings (50+ highlighted, not-outs and ducks marked, season dividers) with strike rate underneath, where their runs come from (sixes, fours, 1s/2s/3s), runs at each batting position, and wickets and economy per spell. Tap or hover any innings or spell for its details
 
 ### Match availability & admin (separate AWS backend)
 
@@ -32,10 +42,12 @@ A player-facing page and a captain/vice-captain admin panel, deployed and run co
 - Players confirm availability for upcoming matches via a one-time emailed link, no account required
 - Automatic daily invitations, reminders, and a closing summary email, scheduled per match
 - Captain/vice-captain admin panel: passwordless sign-in via a one-time emailed code
+- Tabs in four groups: Matches (Availability, Schedule), Players (Player stats, Player of the Week), Site (Site photos, Uploads) and Admin (Access, Analytics). On phones the groups sit in a bottom bar, and each group reopens its last-used tab
 - Availability tab: one season at a time (season picker), split into Upcoming and Completed matches. A **Refresh** button re-reads just the selected season's upcoming matches and shows when they were last updated, without reloading the page
 - Team selection (captain only): pick the playing XI from the responses and email the selected players, then **Copy for WhatsApp** to post the saved squad as a ready-made message
 - Site photos (captain, vice-captain and the site owner): Banner, Our Story and Players tabs to add, remove and reorder the homepage banner and Our Story photos, and upload or remove player photos by season. Photos are resized on the phone before upload. Changes publish together as one update, and the publishers get an email when they're live
-- Match schedule (captain, vice-captain and the site owner): add knockout matches (QF1, QF2, quarter final, semi final, final) once the league stage ends, or change or remove a fixture, picking the season, format, opponent, date, start time and ground. Each change is one commit to the season's schedule file; the site's next match updates on the next deploy and new fixtures get availability emails like league matches. Each upcoming match shows where its availability invitations stand, e.g. "sent to 14 of 16 players" with the names of anyone who didn't get one and a button to retry just them
+- Player stats (captain, vice-captain and the site owner): the same scorecard-based analytics as `/performances`, with per-player trends, batting-order and partnership views, by season
+- Match schedule (captain, vice-captain and the site owner): add knockout matches (Qualifier 1, Qualifier 2, SQF1, SQF2, Eliminator, quarter final, semi final, final) once the league stage ends, or change or remove a fixture, picking the season, format, opponent, date, start time (a preset slot or "Another time…") and ground. Each change is one commit to the season's schedule file; the site's next match updates on the next deploy and new fixtures get availability emails like league matches. Each upcoming match shows where its availability invitations stand, e.g. "sent to 14 of 16 players" with the names of anyone who didn't get one and a button to retry just them
 - Uploads (captain, vice-captain and the site owner): schedule, scorecard and stats JSON files, recognised from their contents and saved under the site's naming convention in one commit
 - Player of the Week publishing (captain, vice-captain and the site owner): upload a poster, fill the figures from the match scorecard (pick the season, then the match) or enter them by hand, and publish. The backend commits the files straight to `main`, the site redeploys itself, and once the page is live the winner gets a congratulations email with the link and the publishers get a confirmation
 - Access (captain, vice-captain and the site owner): choose which squad players can sign in to see match availability. Only active squad players can be added; they get an email with the admin link, and removing someone signs them out on their next click. Each person shows when they last used the admin panel
@@ -66,7 +78,7 @@ A player-facing page and a captain/vice-captain admin panel, deployed and run co
 ```text
 src/
   assets/
-    banner_images/ ground_images/ history_images/ player_images/
+    banner_images/ ground_images/ history_images/ player_images/ sponsors/
     player_of_the_week/{season}/
   components/
     GoogleAnalytics.astro
@@ -76,14 +88,21 @@ src/
     TeamDashboard.tsx
     admin/
       AccessManager.tsx          # who can sign in
-      AdminPanel.tsx             # sign-in, Availability tab and match page
+      AdminPanel.tsx             # sign-in, tab groups, Availability tab and match page
       AnalyticsManager.tsx       # visitors from Google Analytics, with worldMap.json
       PlayerOfTheWeekPublisher.tsx
+      PlayerStatsManager.tsx     # admin Player stats tab
       ScheduleManager.tsx
       SitePhotosManager.tsx
       UploadsManager.tsx
     availability/
       AvailabilityResponse.tsx
+    charts/
+      Charts.tsx                 # hand-drawn SVG charts shared by admin Player stats and /performances
+    performances/
+      PerformancesLayout.astro   # head, header and footer for /performances pages
+      PerformanceLeaderboard.tsx # season/stat pickers, leader cards, sortable table
+      PlayerCharts.tsx           # charts on each player profile
   data/
     history.json
     matches.json
@@ -92,6 +111,10 @@ src/
     team.json
   lib/
     adminMatchSeasons.ts         # which season each availability match is in, for the admin season picker
+    performances.ts              # browser-safe formatting for /performances
+    performancesData.ts          # adds squad IDs, roles and photos for /performances (build time)
+    playerAnalytics.ts           # stats maths shared by admin Player stats and /performances
+    playerAnalyticsData.ts       # flattens every scorecard into per-match records (build time)
     playerOfTheWeek.ts           # loads winners at build time
     playerOfTheWeekAdminData.ts  # scorecard figures for the admin form
     playerOfTheWeekFigures.ts
@@ -104,6 +127,9 @@ src/
       index.astro
     availability/
       respond.astro
+    performances/
+      index.astro                # leaderboard
+      [player].astro             # one profile per player
     player-of-the-week/
       index.astro
       [date].astro
@@ -114,6 +140,7 @@ src/
     global.css
     scorecard.css
     player-of-the-week.css
+    performances.css
     admin.css
     availability.css
 public/
@@ -129,6 +156,8 @@ scripts/        # one-off tools, e.g. generate-world-map.mjs for the Analytics m
 ```
 
 `src/components/TeamDashboard.tsx` contains the interactive dashboard. `src/pages/index.astro` loads the local data and defines document and social metadata. Site text and shared settings are in `src/data/site.json`; team details are in `src/data/team.json`. Global styles are in `src/styles/global.css`, with scorecard-specific styles in `src/styles/scorecard.css`. Player of the Week is rendered on the homepage by `PlayerOfTheWeekSection.tsx` and on its share pages by `PlayerOfTheWeekPage.astro`, both fed by `src/lib/playerOfTheWeek.ts`.
+
+`src/pages/performances/` holds the player performances pages. They build their numbers from the scorecards with the same code as the admin Player stats tab (`src/lib/playerAnalyticsData.ts` and `src/lib/playerAnalytics.ts`), so the two always agree. Copy is under `performances` in `site.json`, and styles are in `src/styles/performances.css`. The leaderboard is one React island, and each profile is static HTML plus a charts island.
 
 `src/pages/availability/respond.astro` and `src/pages/admin/index.astro` (with `src/components/admin/`) are a separate page and admin panel for the match-availability and Player of the Week publishing features, with their own stylesheets (`src/styles/availability.css`, `src/styles/admin.css`) and their own API clients (`src/services/availabilityApi.ts`, `src/services/adminApi.ts`). They never import anything from the dashboard above, and the dashboard never imports from them — see [Match Availability & Admin](#match-availability--admin).
 
@@ -164,6 +193,7 @@ When adding a season, provide matching results, player, and statistics files usi
 - `src/assets/ground_images/` — fallback ground image
 - `src/assets/player_images/` — player photos, named `{playerId}.png` or `.jpg`
 - `src/assets/player_of_the_week/{season}/` — Player of the Week posters and details
+- `src/assets/sponsors/` — sponsor logos; each needs a matching entry (`file`, `name`, `url`) in `sponsors` in `site.json`
 
 - `public/brand/favicon.png` — browser favicon
 - `public/brand/Open-graph-image.png` — Open Graph and Twitter share image
@@ -182,7 +212,18 @@ The easiest way to add one is the **Player of the Week** tab in the admin panel 
 
 History timeline copy is maintained in `src/data/history.json`. Other static fallback data is in `src/data/`.
 
+## Player Performances
+
+`/performances/` and every `/performances/{playerId}/` profile are built from the **match scorecards** in `public/score_cards/`, not from the season statistics files. A new scorecard (uploaded through the admin panel or added by hand) shows up on these pages, and in the admin Player stats tab, on the next deploy.
+
+- Players are matched by name between scorecards and squad files. Each profile URL uses the player's ID from the newest squad file they're in.
+- Players who don't bat in an innings ("did not bat") aren't counted as innings.
+- Fielding credit only goes to members of that match's XI. A shortened fielder name in a scorecard, like "Hasanka C", is matched when exactly one player in the XI fits.
+- If a player's figures here don't match the season statistics files, a scorecard is usually wrong: a spell or catch under the wrong name, for example. Fix the scorecard JSON and both agree again.
+
 ## Local Development
+
+Use Node.js 22, version 22.23.4 or newer. That's the minimum for the Astro version in `package-lock.json`, and `npm run check` and `npm run build` refuse to run on older versions.
 
 Install dependencies:
 

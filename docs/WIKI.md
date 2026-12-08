@@ -13,12 +13,13 @@ A guide for new contributors and club admins: what the site is, how it is put to
 5. [Filename conventions](#5-filename-conventions)
 6. [Images](#6-images)
 7. [Player of the Week](#7-player-of-the-week)
-8. [Match availability and the admin panel](#8-match-availability-and-the-admin-panel)
-9. [Common tasks](#9-common-tasks)
-10. [Commands](#10-commands)
-11. [CI and deployment](#11-ci-and-deployment)
-12. [Pitfalls and gotchas](#12-pitfalls-and-gotchas)
-13. [Contributing workflow](#13-contributing-workflow)
+8. [Player performances](#8-player-performances)
+9. [Match availability and the admin panel](#9-match-availability-and-the-admin-panel)
+10. [Common tasks](#10-common-tasks)
+11. [Commands](#11-commands)
+12. [CI and deployment](#12-ci-and-deployment)
+13. [Pitfalls and gotchas](#13-pitfalls-and-gotchas)
+14. [Contributing workflow](#14-contributing-workflow)
 
 ---
 
@@ -27,6 +28,7 @@ A guide for new contributors and club admins: what the site is, how it is put to
 The Ceylon Sharks Cricket Dashboard is the public website of the Ceylon Sharks cricket club, served at `https://ceylonsharks.com`. It has two independent parts:
 
 - **The dashboard** — a fully static, single-page site showing the selected season's results, a performance chart, match list with scorecards, squad and player profiles, club history, record book, Player of the Week and sponsors. Everything comes from JSON and image files in this repository, baked in at build time. It has no backend, database or API of its own.
+- **Player performances** — detailed stats for every player at `/performances/`: a sortable leaderboard plus a profile page with charts for each player. Static like the dashboard, built from the match scorecards, and public but deliberately not linked from the homepage (see [§8](#8-player-performances)).
 - **Match availability and admin** — a player-facing availability page (`/availability/respond`) and an admin panel (`/admin`) for the captain, vice-captain and site owner. These call a small serverless AWS backend (`backend/` + `infrastructure/`) that is built, tested and deployed separately.
 
 The split is deliberate: the dashboard must always build and deploy even if the backend is down or broken.
@@ -40,7 +42,7 @@ The split is deliberate: the dashboard must always build and deploy even if the 
 | Framework | [Astro](https://astro.build) with the React integration (`@astrojs/react`) |
 | UI | React + TypeScript; icons from `lucide-react` |
 | Styling | Plain CSS — no Tailwind or other framework. BEM-ish class names (`match-card--interactive`, `player-card--captain`) |
-| Charts | Hand-rolled bar chart in `TeamDashboard.tsx` — no charting library |
+| Charts | Hand-drawn, no charting library: the homepage bar chart lives in `TeamDashboard.tsx`; the SVG charts on `/performances` and the admin Player stats tab are shared from `src/components/charts/Charts.tsx` |
 | Images | Astro's `astro:assets` pipeline, resizing/compressing to WebP at build time |
 | Hosting | GitHub Pages (static `dist/`), custom domain |
 | Analytics | Google Analytics 4 via `src/components/GoogleAnalytics.astro` |
@@ -79,6 +81,8 @@ src/
     GoogleAnalytics.astro
     admin/                   # admin panel tabs
     availability/            # availability response page UI
+    charts/Charts.tsx        # SVG charts shared by /performances and admin Player stats
+    performances/            # /performances layout, leaderboard and profile charts
   data/
     site.json                # nearly all UI copy, labels and config
     team.json                # club identity (name, short name, etc.)
@@ -86,10 +90,15 @@ src/
   lib/
     playerOfTheWeek.ts       # loads Player of the Week winners at build time
     siteImages.ts            # build-time image resizing
+    playerAnalyticsData.ts   # flattens scorecards into per-match records (build time)
+    playerAnalytics.ts       # stats maths for /performances and admin Player stats
+    performancesData.ts      # squad IDs, roles, photos for /performances (build time)
+    performances.ts          # formatting helpers for /performances
     ...                      # admin form data helpers
   pages/
     index.astro              # the homepage; discovers season data
     player-of-the-week/      # share pages (index.astro, [date].astro)
+    performances/            # leaderboard (index.astro) and profiles ([player].astro)
     availability/respond.astro
     admin/index.astro
     build-info.json.ts       # reports the deployed commit
@@ -97,7 +106,7 @@ src/
     availabilityApi.ts       # used only by the availability page
     adminApi.ts              # used only by the admin panel
   styles/                    # global.css, scorecard.css, player-of-the-week.css,
-                             # availability.css, admin.css
+                             # performances.css, availability.css, admin.css
 astro.config.mjs             # site URL + Content Security Policy
 ```
 
@@ -175,12 +184,56 @@ Images under `src/assets/` are resized and converted to WebP at build time, so c
 
 **Publishing** — the easiest way is the admin panel's **Player of the Week** tab: upload the poster, fill figures from the match scorecard (or type them), publish. The backend commits the files to `main`, the site redeploys, and once the page is live the winner and publishers get an email.
 
-## 8. Match availability and the admin panel
+## 8. Player performances
+
+Detailed stats for the squad, separate from the homepage:
+
+- **`/performances/`** is the leaderboard. Pick a season (or All seasons) and Batting, Bowling or Fielding with the pill buttons. Leader cards show the top performers, and a table sorts by any column, with an optional "3+ innings/spells" filter. The season and tab are kept in the URL (`?season=…&tab=…`), so a link opens the same table.
+- **`/performances/{playerId}/`** is one page per player:
+  - career totals and recent form (last 10 innings and spells)
+  - season-by-season figures, personal bests and how they got out
+  - every match they played, linking to the homepage scorecard (`/?scorecard={date}`)
+  - charts: runs per innings with strike rate, where the runs come from, runs at each batting position, and wickets and economy per spell
+
+**Unlinked on purpose.** No homepage link points here, and the pages carry `<meta name="robots" content="noindex">`, so share the link with players directly. They're still public: anyone with the link can open them.
+
+**Where the numbers come from.** Everything is worked out at build time from the **scorecards** in `public/score_cards/`, *not* from the season statistics files. It uses the same code as the admin **Player stats** tab, so the two always agree:
+
+- `src/lib/playerAnalyticsData.ts` reads every scorecard into per-match batting, bowling, fielding and partnership records.
+- `src/lib/playerAnalytics.ts` does the maths (averages, strike rates, economy and so on).
+- `src/lib/performancesData.ts` adds each player's squad ID, role, shirt number and photo.
+
+How players are matched:
+
+- Players are matched **by name** between scorecards and squad files. A profile URL uses the player's ID from the newest squad file they appear in.
+- A batter listed under "did not bat" isn't counted as an innings.
+- Fielding credit only goes to that match's XI. A shortened name like "Hasanka C" is matched when exactly one player in the XI fits.
+- Abandoned matches (empty innings) are skipped.
+
+**Code.**
+
+- Pages: `src/pages/performances/index.astro` and `[player].astro`, wrapped by `src/components/performances/PerformancesLayout.astro`.
+- React islands: the leaderboard is `PerformanceLeaderboard.tsx`, and each profile's charts are `PlayerCharts.tsx`. The rest of a profile is static HTML.
+- Charts come from `src/components/charts/Charts.tsx`. Each component takes a `classBase`, so admin (`ad-ps-chart` in `admin.css`) and `/performances` (`perf-chart` in `performances.css`) style the same markup differently.
+- Copy is under `performances` in `site.json`.
+
+## 9. Match availability and the admin panel
 
 A separate, independently deployed feature:
 
 - **Players** get a one-time emailed link to `/availability/respond` (no account) to say whether they are available. Invitations, reminders and a closing summary are sent automatically.
-- **Admin panel** (`/admin`): sign-in with a one-time emailed code, no passwords. Tabs: Availability (anyone on the allowlist), and — for the captain, vice-captain and site owner — Player of the Week, Site photos, Schedule, Uploads, Access and Analytics. Team selection is captain-only.
+- **Admin panel** (`/admin`): sign-in with a one-time emailed code, no passwords. Availability is open to anyone on the allowlist; the captain, vice-captain and site owner also get the other tabs. They come in four groups:
+
+  | Group | Tabs |
+  | --- | --- |
+  | Matches | Availability, Schedule |
+  | Players | Player stats, Player of the Week |
+  | Site | Site photos, Uploads |
+  | Admin | Access, Analytics |
+
+  On phones the groups sit in a bottom bar, and each group reopens its last-used tab. Team selection is captain-only.
+- **Player stats** shows the same scorecard-based numbers as `/performances`, plus batting-order and partnership views.
+- **Schedule** adds knockout fixtures: Qualifier 1/2, SQF1/2, Eliminator, quarter final, semi final and final. A start time can be a preset slot, or typed with "Another time…".
 
 **Boundary rules** (keep these when changing code):
 
@@ -192,7 +245,7 @@ A separate, independently deployed feature:
 
 Backend setup, local development, deploy parameters and the runbook are in [backend/README.md](../backend/README.md) and [backend/docs/operations.md](../backend/docs/operations.md). Real email addresses are passed as deploy-time secrets and must never be committed.
 
-## 9. Common tasks
+## 10. Common tasks
 
 ### Upload match results / a new scorecard
 
@@ -204,6 +257,17 @@ Backend setup, local development, deploy parameters and the runbook are in [back
 2. Add/update the match in `public/season_results/{season}/{SEASON}__RESULTS__{YEAR}.json` (`id` = `N`, plus `result` and `scoreSummary` text in the same style as existing entries).
 3. Replace the three statistics files for the season with the updated totals.
 4. Run `npm run check && npm run build`, then open a PR.
+
+A new scorecard also updates `/performances` and the admin Player stats tab on the next deploy; nothing else needs changing.
+
+### Fix a player's figures on /performances
+
+If a player's numbers on `/performances` don't match the season statistics files, a scorecard is almost always wrong, e.g. a spell or catch recorded under another player's name. Find the match in the player's "Match by match" log, open `public/score_cards/{season}/…MATCH-{N}…json`, and correct it:
+
+- **Bowling:** fix the name on the `bowling` entry. If the right player already has a line in that innings, merge the two into one line (add up the overs, runs, wickets, wides, no-balls and dot balls, then recalculate economy).
+- **Dismissals:** update the bowler (and the fielder, for catches) in the opposing innings' `dismissal`. Check the season fielding stats to see who actually took a catch.
+
+Afterwards, the player's totals from the scorecards should match the season statistics files.
 
 ### Add a new season
 
@@ -227,7 +291,9 @@ Use the admin **Site photos** tab (banner, Our Story, player photos), or add fil
 
 Add the logo to `src/assets/sponsors/` and an entry `{ "file": "<logo file name>", "name": "...", "url": "..." }` to `sponsors` in `site.json`.
 
-## 10. Commands
+## 11. Commands
+
+Use **Node.js 22.23.4 or newer**: that's the minimum for the Astro version in `package-lock.json`, and older Node versions refuse to run `check`/`build`. CI uses the latest Node 22.
 
 Run from the repository root (dashboard):
 
@@ -241,7 +307,7 @@ npm run preview -- --host 0.0.0.0  # serve the production build locally
 
 There is no test suite or linter for the dashboard; `npm run check` plus a successful `npm run build` are the gates. The backend has its own scripts (`npm run lint`, `typecheck`, `test`, `build`) inside `backend/`.
 
-## 11. CI and deployment
+## 12. CI and deployment
 
 | Workflow | Triggers | What it does |
 | --- | --- | --- |
@@ -252,12 +318,14 @@ There is no test suite or linter for the dashboard; `npm run check` plus a succe
 - Commits the backend makes (Player of the Week, photos, schedules, uploads) go to `main` and trigger the normal Pages deploy.
 - `/build-info.json` reports the commit the live site was built from; the backend polls it to know when a change is live before sending "it's live" emails.
 
-## 12. Pitfalls and gotchas
+## 13. Pitfalls and gotchas
 
 - **Misnamed season data files are silently skipped.** If a season, match or stat doesn't show up, check the filename against [§5](#5-filename-conventions) first. (Player of the Week is the exception: mistakes there fail the build.)
 - **Scorecard ↔ match link is by match number.** `MATCH-{N}` in the scorecard filename must equal the match `id` in the results file, or the match card won't open its scorecard.
 - **Abandoned matches show no scorecard link.** A result containing "abandoned" is shown as `NO RESULT` (badge "NR") with no "View scorecard" link and no click-through, even if a scorecard file exists. NO RESULT matches don't count towards the win rate.
 - **Stats join by player name.** A player whose name is spelled differently in the players file and the statistics files will show no stats.
+- **`/performances` uses scorecards, the homepage uses statistics files.** If they disagree, fix the scorecard (see [§10](#10-common-tasks)). A name misspelt in a scorecard creates a separate "player" on `/performances` with no profile photo.
+- **Pages are cached for 10 minutes.** GitHub Pages lets browsers keep a page for up to 10 minutes, so a just-deployed change can look missing. Hard-refresh or use a private tab before assuming the deploy failed.
 - **Results are parsed from text.** Keep `result` / `scoreSummary` in the same format as existing entries (`"<Team> won by N runs|Wickets"`, `"<Team>: R/W(overs)<Team>: R/W(overs)"`).
 - **Copy lives in JSON.** Change text in `site.json` / `team.json`, not in `TeamDashboard.tsx`.
 - **Use `assetPath()` for image paths** in `TeamDashboard.tsx`. It prefixes `import.meta.env.BASE_URL` so images keep working if the site's base path ever changes.
@@ -267,7 +335,7 @@ There is no test suite or linter for the dashboard; `npm run check` plus a succe
 - **No secrets or personal emails in the repo.** Backend email addresses and tokens are GitHub secrets / AWS SSM parameters.
 - **`project_plan.md` is outdated** — don't use it as a description of the current site.
 
-## 13. Contributing workflow
+## 14. Contributing workflow
 
 1. Branch from the latest `origin/main` (e.g. `dev_<topic>`), ideally in its own git worktree.
 2. Make the change; run `npm run check` and `npm run build`.
