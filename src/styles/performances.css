@@ -26,6 +26,8 @@
 .perf-seasons button { background: transparent; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; flex: none; font-family: var(--sans); font-size: 14px; font-weight: 600; min-height: 40px; padding: 8px 16px; transition: border-color .2s, background .2s, color .2s; white-space: nowrap; }
 .perf-seasons button:hover { border-color: var(--amber); }
 .perf-seasons button.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.perf-chip-count { color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 500; margin-left: 6px; }
+.perf-seasons button.is-active .perf-chip-count { color: inherit; opacity: .7; }
 /* Stats: pill buttons matching the season chips, equal widths so the three line up. */
 .perf-tabs { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px; }
 .perf-tabs button { background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; font-family: var(--sans); font-size: 14px; font-weight: 600; min-height: 42px; padding: 8px 12px; transition: border-color .2s, background .2s, color .2s; white-space: nowrap; }

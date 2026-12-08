@@ -172,6 +172,8 @@
     "recentForm": "Recent form",
     "recentFormEmpty": "No innings yet.",
     "bySeason": "Season by season",
+    "byGround": "Ground by ground",
+    "byGroundNote": "All seasons together, most-played ground first. Tap a ground for the leaderboard there.",
     "personalBests": "Personal bests",
     "howOut": "How they got out",
     "matchLog": "Match by match",

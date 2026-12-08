@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ALL_SEASONS, ballsToOvers, scopeData, summarisePlayers, type PlayerAnalyticsData, type PlayerSummary } from '../../lib/playerAnalytics';
+import { ALL_GROUNDS, ALL_SEASONS, ballsToOvers, groundsPlayed, scopeData, summarisePlayers, type PlayerAnalyticsData, type PlayerSummary } from '../../lib/playerAnalytics';
 import { QUALIFYING_INNINGS, initials, inningsText, one, seasonLabel, shortSeasonLabel, spellText, two, type PerformanceProfile } from '../../lib/performances';
 
-// The /performances leaderboard: season switcher, batting/bowling/fielding tabs, leader
+// The /performances leaderboard: season and ground switchers, batting/bowling/fielding tabs, leader
 // cards and a sortable table. Everything is re-worked in the browser from the build-time
 // per-match records, so switching season needs no network call.
 
@@ -138,6 +138,7 @@ function compare(a: PlayerSummary, b: PlayerSummary, value: (s: PlayerSummary) =
 export default function PerformanceLeaderboard({ data, profiles, basePath, copy }: Props) {
   const seasons = useMemo(() => [...data.seasons, ALL_SEASONS], [data.seasons]);
   const [season, setSeason] = useState(seasons[0] ?? ALL_SEASONS);
+  const [chosenGround, setGround] = useState(ALL_GROUNDS);
   const [tab, setTab] = useState<Tab>('batting');
   const [sort, setSort] = useState<{ key: string; dir: SortDir }>({ key: DEFAULT_SORT.batting, dir: 'desc' });
   const [qualifiedOnly, setQualifiedOnly] = useState(false);
@@ -146,6 +147,8 @@ export default function PerformanceLeaderboard({ data, profiles, basePath, copy 
   useEffect(() => {
     const params = new URL(window.location.href).searchParams;
     const wantedSeason = params.get('season');
+    const wantedGround = params.get('ground');
+    if (wantedGround) setGround(wantedGround.toUpperCase());
     const wantedTab = params.get('tab') as Tab | null;
     if (wantedSeason && seasons.includes(wantedSeason)) setSeason(wantedSeason);
     if (wantedTab && wantedTab in COLUMNS) {
@@ -154,15 +157,24 @@ export default function PerformanceLeaderboard({ data, profiles, basePath, copy 
     }
   }, [seasons]);
 
+  // Grounds played at in the chosen season; a ground not in it falls back to all grounds.
+  const seasonData = useMemo(() => scopeData(data, season), [data, season]);
+  const grounds = useMemo(() => groundsPlayed(seasonData.matches), [seasonData]);
+  const ground = grounds.includes(chosenGround) ? chosenGround : ALL_GROUNDS;
+  const groundMatches = useMemo(() => new Map(grounds.map((code) => [code, seasonData.matches.filter((match) => match.ground === code).length])), [grounds, seasonData]);
+
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set('season', season);
     url.searchParams.set('tab', tab);
+    if (ground === ALL_GROUNDS) url.searchParams.delete('ground');
+    else url.searchParams.set('ground', ground);
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
-  }, [season, tab]);
+  }, [season, tab, ground]);
 
   const profileByKey = useMemo(() => new Map(profiles.map((profile) => [profile.key, profile])), [profiles]);
-  const summaries = useMemo(() => summarisePlayers(scopeData(data, season)), [data, season]);
+  const scoped = useMemo(() => (ground === ALL_GROUNDS ? seasonData : scopeData(data, season, ground)), [data, season, ground, seasonData]);
+  const summaries = useMemo(() => summarisePlayers(scoped), [scoped]);
   const columns = COLUMNS[tab];
   const column = columns.find((entry) => entry.key === sort.key) ?? columns[0]!;
 
@@ -214,6 +226,22 @@ export default function PerformanceLeaderboard({ data, profiles, basePath, copy 
             ))}
           </div>
         </div>
+        {grounds.length > 1 && (
+          <div className="perf-control">
+            <span className="perf-control__label" id="perf-ground-label">Ground</span>
+            <div className="perf-seasons" role="group" aria-labelledby="perf-ground-label">
+              {[ALL_GROUNDS, ...grounds].map((value) => {
+                const count = value === ALL_GROUNDS ? seasonData.matches.length : groundMatches.get(value)!;
+                return (
+                  <button key={value} type="button" title={`${count} ${count === 1 ? 'match' : 'matches'}`} className={value === ground ? 'is-active' : ''} aria-pressed={value === ground} onClick={() => setGround(value)}>
+                    {value === ALL_GROUNDS ? 'All grounds' : value}
+                    <span className="perf-chip-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <div className="perf-control">
           <span className="perf-control__label" id="perf-tab-label">Stats</span>
           <div className="perf-tabs" role="tablist" aria-labelledby="perf-tab-label">
@@ -252,7 +280,10 @@ export default function PerformanceLeaderboard({ data, profiles, basePath, copy 
             {fill(tab === 'bowling' ? copy.qualifiedOnlyBowling : copy.qualifiedOnly, { count: QUALIFYING_INNINGS })}
           </label>
         )}
-        <span className="perf-count">{rows.length} players</span>
+        <span className="perf-count">
+          {rows.length} players · {scoped.matches.length} {scoped.matches.length === 1 ? 'match' : 'matches'}
+          {ground !== ALL_GROUNDS && ` at ${ground}`}
+        </span>
       </div>
 
       <div className="perf-table-wrap">

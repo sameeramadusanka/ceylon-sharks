@@ -1,10 +1,10 @@
 ---
 // /performances/{playerId}/ - one player's full record: totals, recent form, season by
-// season, personal bests, how they got out and every match they played.
+// season, ground by ground, personal bests, how they got out and every match they played.
 import PerformancesLayout from '../../components/performances/PerformancesLayout.astro';
 import PlayerCharts from '../../components/performances/PlayerCharts';
 import { loadPerformances } from '../../lib/performancesData';
-import { ALL_SEASONS, ballsToOvers, dismissalLabel, scopeData, summarisePlayers, type PaBatting, type PaBowling, type PlayerSummary } from '../../lib/playerAnalytics';
+import { ALL_SEASONS, ballsToOvers, dismissalLabel, groundsPlayed, scopeData, summarisePlayers, type PaBatting, type PaBowling, type PlayerSummary } from '../../lib/playerAnalytics';
 import { initials, inningsText, one, seasonLabel, shortDate, shortSeasonLabel, spellText, two, type PerformanceProfile } from '../../lib/performances';
 import team from '../../data/team.json';
 import site from '../../data/site.json';
@@ -55,6 +55,12 @@ const log = data.matches
     bowling: career.spells.find((entry) => entry.match === match.key) ?? null,
     fielding: career.fieldingByMatch.find((entry) => entry.match === match.key) ?? null,
   }));
+
+// The grounds they've played at, most-played first, across every season.
+const grounds = groundsPlayed(data.matches.filter((match) => playedIn.has(match.key)))
+  .map((ground) => ({ ground, summary: find(summarisePlayers(scopeData(data, ALL_SEASONS, ground))) }))
+  .filter((entry): entry is { ground: string; summary: PlayerSummary } => Boolean(entry.summary));
+const unknownGround = data.matches.filter((match) => playedIn.has(match.key) && !match.ground).length;
 
 const FORM_COUNT = 10;
 const form = career.innings.slice(-FORM_COUNT);
@@ -191,6 +197,42 @@ const leaderboard = sitePath('/performances/');
     </div>
   </section>
 
+  {grounds.length > 0 && (
+    <section class="perf-section" aria-labelledby="grounds-heading">
+      <h2 id="grounds-heading">{copy.byGround}</h2>
+      <div class="perf-table-wrap">
+        <table class="perf-table perf-table--compact">
+          <thead>
+            <tr>
+              <th scope="col" class="perf-name">Ground</th>
+              <th scope="col">M</th><th scope="col">Inn</th><th scope="col">Runs</th><th scope="col">HS</th><th scope="col">Avg</th><th scope="col">SR</th>
+              <th scope="col">Ov</th><th scope="col">Wkts</th><th scope="col">Best</th><th scope="col">Econ</th><th scope="col">Ct</th>
+            </tr>
+          </thead>
+          <tbody>
+            {grounds.map(({ ground, summary }) => (
+              <tr>
+                <th scope="row" class="perf-name"><a href={`${leaderboard}?season=${ALL_SEASONS}&ground=${ground}&tab=batting`}>{ground}</a></th>
+                <td>{summary.matches}</td>
+                <td>{summary.batting.innings}</td>
+                <td>{summary.batting.runs}</td>
+                <td>{summary.batting.highest ? inningsText(summary.batting.highest) : '–'}</td>
+                <td>{two(summary.batting.average)}</td>
+                <td>{one(summary.batting.strikeRate)}</td>
+                <td>{summary.bowling.balls ? ballsToOvers(summary.bowling.balls) : '–'}</td>
+                <td>{summary.bowling.wickets}</td>
+                <td>{summary.bowling.best ? spellText(summary.bowling.best) : '–'}</td>
+                <td>{two(summary.bowling.economy)}</td>
+                <td>{summary.fielding.catches}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="perf-footnote">{copy.byGroundNote}{unknownGround > 0 && ` ${unknownGround} ${unknownGround === 1 ? 'match has' : 'matches have'} no ground on the schedule and ${unknownGround === 1 ? 'is' : 'are'} left out.`}</p>
+    </section>
+  )}
+
   <div class="perf-split">
     {bests.length > 0 && (
       <section class="perf-section" aria-labelledby="bests-heading">
@@ -238,7 +280,7 @@ const leaderboard = sitePath('/performances/');
             <tr>
               <th scope="row" class="perf-name">
                 <b>vs {match.opponent}</b>
-                <small>{shortDate(match.date)}<span class="perf-hide-sm"> · {shortSeasonLabel(match.season)}</span></small>
+                <small>{shortDate(match.date)}{match.ground && ` · ${match.ground}`}<span class="perf-hide-sm"> · {shortSeasonLabel(match.season)}</span></small>
               </th>
               <td>
                 {batting ? (

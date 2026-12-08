@@ -15,6 +15,7 @@ type FallOfWicket = { wicketNumber?: number; score?: number; over?: string | num
 type Innings = { team: string; score?: { runs?: number; wickets?: number; overs?: string | number }; batting?: Batter[]; bowling?: Bowler[]; fallOfWickets?: FallOfWicket[] };
 type ScoreCard = { match?: { date?: string; teams?: { home?: { name?: string }; away?: { name?: string } } }; innings?: Innings[] };
 type SquadFile = { season?: { players?: { id: number; name: string }[] } };
+type ScheduleFile = { season?: { name?: string }; matches?: { series?: string; division?: string; date?: string; ground?: string }[] };
 
 const scoreCardPattern = /__MATCH-\d+__(\d{4}-\d{2}-\d{2})\.json$/;
 const squadPattern = /__PLAYERS__\d{4}\.json$/;
@@ -78,10 +79,30 @@ function resolveFielder(name: string | null | undefined, xi: Set<string>): strin
   return matches.length === 1 ? matches[0] : null;
 }
 
+/**
+ * `${season}/${date}` -> ground code, from public/upcoming_schedules. Scorecards don't record
+ * the ground, but each season has at most one match a day, so season and date find it.
+ */
+function scheduledGrounds(root: string): Map<string, string> {
+  const folder = join(root, 'public/upcoming_schedules');
+  const grounds = new Map<string, string>();
+  if (!existsSync(folder)) return grounds;
+  for (const file of readdirSync(folder).filter((name) => name.endsWith('.json'))) {
+    const schedule = readJson<ScheduleFile>(join(folder, file));
+    for (const match of schedule.matches ?? []) {
+      const season = match.series || match.division || schedule.season?.name;
+      const ground = match.ground?.trim().toUpperCase();
+      if (season && match.date && ground) grounds.set(`${season}/${match.date}`, ground);
+    }
+  }
+  return grounds;
+}
+
 export function loadPlayerAnalyticsData(root = process.cwd()): PlayerAnalyticsData {
   const scoreCardRoot = join(root, 'public/score_cards');
   const playersRoot = join(root, 'public/players');
   const club = keyOf(team.name);
+  const grounds = scheduledGrounds(root);
 
   const listDirs = (dir: string) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name) : []);
 
@@ -122,7 +143,7 @@ export function loadPlayerAnalyticsData(root = process.cwd()): PlayerAnalyticsDa
       const match = `${season}/${date}`;
       const teams = [card.match?.teams?.home?.name, card.match?.teams?.away?.name];
       const opponent = teams.find((name) => name && keyOf(name) !== club) ?? theirs[0]?.team ?? 'Unknown';
-      matches.push({ key: match, season, date, opponent });
+      matches.push({ key: match, season, date, opponent, ground: grounds.get(match) ?? null });
 
       const xi = new Set<string>();
       for (const inn of ours) {

@@ -8,6 +8,8 @@ export interface PaMatch {
   season: string;
   date: string;
   opponent: string;
+  /** Ground code from the season's schedule file (e.g. SCL1, BCG); null if the schedule doesn't list the match. */
+  ground: string | null;
 }
 
 export interface PaPlayer {
@@ -76,6 +78,7 @@ export interface PlayerAnalyticsData {
 }
 
 export const ALL_SEASONS = 'ALL';
+export const ALL_GROUNDS = 'ALL';
 
 export interface BattingSummary {
   innings: number;
@@ -168,9 +171,9 @@ const TREND_THRESHOLD = 0.2;
 const sum = <T>(items: T[], pick: (item: T) => number) => items.reduce((total, item) => total + pick(item), 0);
 const ratio = (top: number, bottom: number) => (bottom > 0 ? top / bottom : null);
 
-/** Records in the chosen season (or all), in match order. */
-export function scopeData(data: PlayerAnalyticsData, season: string): PlayerAnalyticsData {
-  const matches = season === ALL_SEASONS ? data.matches : data.matches.filter((match) => match.season === season);
+/** Records in the chosen season (or all) and, optionally, at one ground, in match order. */
+export function scopeData(data: PlayerAnalyticsData, season: string, ground: string = ALL_GROUNDS): PlayerAnalyticsData {
+  const matches = data.matches.filter((match) => (season === ALL_SEASONS || match.season === season) && (ground === ALL_GROUNDS || match.ground === ground));
   const keep = new Set(matches.map((match) => match.key));
   const order = new Map(matches.map((match, index) => [match.key, index]));
   const inScope = <T extends { match: string }>(items: T[]) => items.filter((item) => keep.has(item.match)).sort((a, b) => order.get(a.match)! - order.get(b.match)!);
@@ -327,6 +330,13 @@ export function summarisePartnerships(scoped: PlayerAnalyticsData): PartnershipS
     });
   }
   return result;
+}
+
+/** Grounds with at least one match in `matches`, most-played first (then by code). */
+export function groundsPlayed(matches: PaMatch[]): string[] {
+  const counts = new Map<string, number>();
+  for (const match of matches) if (match.ground) counts.set(match.ground, (counts.get(match.ground) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([ground]) => ground);
 }
 
 /** Overs as cricket writes them: 20 balls -> "3.2". */
