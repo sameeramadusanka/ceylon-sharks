@@ -26,14 +26,11 @@
 .perf-seasons button { background: transparent; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; flex: none; font-family: var(--sans); font-size: 14px; font-weight: 600; min-height: 40px; padding: 8px 16px; transition: border-color .2s, background .2s, color .2s; white-space: nowrap; }
 .perf-seasons button:hover { border-color: var(--amber); }
 .perf-seasons button.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-/* Stats: an equal-width segmented control with a hint of what each tab covers. */
-.perf-tabs { background: var(--cream); border-radius: 12px; display: grid; max-width: 560px; gap: 4px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; }
-.perf-tabs button { background: transparent; border: 0; border-radius: 9px; color: var(--muted); cursor: pointer; display: grid; gap: 3px; justify-items: center; min-height: 56px; padding: 10px 8px; text-align: center; transition: background .2s, color .2s, box-shadow .2s; }
-.perf-tabs button:hover { color: var(--ink); }
-.perf-tabs button.is-active { background: #fff; box-shadow: 0 1px 2px rgba(17, 27, 79, .12), 0 4px 14px -6px rgba(17, 27, 79, .25); color: var(--ink); }
-.perf-tab__name { font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
-.perf-tab__hint { font-family: var(--mono); font-size: 9px; letter-spacing: .04em; line-height: 1.3; opacity: .8; white-space: nowrap; }
-.perf-tabs button.is-active .perf-tab__hint { color: var(--amber); opacity: 1; }
+/* Stats: pill buttons matching the season chips, equal widths so the three line up. */
+.perf-tabs { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px; }
+.perf-tabs button { background: #fff; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; font-family: var(--sans); font-size: 14px; font-weight: 600; min-height: 42px; padding: 8px 12px; transition: border-color .2s, background .2s, color .2s; white-space: nowrap; }
+.perf-tabs button:hover { border-color: var(--amber); }
+.perf-tabs button.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .perf-seasons button:focus-visible, .perf-tabs button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 /* Leader cards */
@@ -179,9 +176,7 @@
   .perf-main { padding-top: 32px; }
   .perf-header__link { font-size: 9px; }
   .perf-controls { gap: 16px; margin-bottom: 24px; padding: 14px; }
-  .perf-seasons button { font-size: 13px; padding: 8px 14px; }
-  .perf-tab__name { font-size: 15px; }
-  .perf-tab__hint { font-size: 8px; }
+  .perf-seasons button, .perf-tabs button { font-size: 13px; padding: 8px 14px; }
   .perf-leaders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .perf-leader a, .perf-leader > span { padding: 12px; }
   .perf-leader__value { font-size: 1.7rem; }
