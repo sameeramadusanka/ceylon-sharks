@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { computeMatchId } from '../matchId.js';
+import { formatName } from '../matchFormats.js';
 import { logger } from '../logger.js';
 
 /**
@@ -132,7 +133,7 @@ export async function fetchUpcomingMatches(githubMatchDataBaseUrl: string): Prom
         matchDate: entry.date,
         time: entry.time,
         opponent,
-        competition: entry.matchType,
+        competition: formatName(entry.matchType),
         ground: entry.ground,
         status,
       });

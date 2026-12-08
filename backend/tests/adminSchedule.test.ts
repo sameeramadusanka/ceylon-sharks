@@ -201,6 +201,40 @@ describe('adminSchedule handler', () => {
     expect(committedFile().json.matches.map((match) => match.teamOne)).toEqual(['Royal Strikers']);
   });
 
+  it('offers the knockout formats, including the renamed qualifiers and the new ones', async () => {
+    const { body } = await invoke('GET');
+    expect(body.formats).toEqual(['League', 'Qualifier 1', 'Qualifier 2', 'SQF1', 'SQF2', 'Eliminator', 'Quarter Final', 'Semi Final', 'Final']);
+    for (const format of ['SQF1', 'SQF2', 'Eliminator', 'Qualifier 2']) {
+      github.commitFiles.mockClear();
+      expect((await invoke('POST', { action: 'add', season: SEASON, match: { ...semiFinal, format } })).status).toBe(200);
+      expect(committedFile().json.matches[2].matchType).toBe(format);
+    }
+  });
+
+  it('shows a fixture saved as QF1 as Qualifier 1, and stores the new name when it is changed', async () => {
+    const file = scheduleFile();
+    file.matches[1] = { ...file.matches[1], matchType: 'QF1' };
+    github.readTextFile.mockImplementation(async (path: string) => (path === SCHEDULE_PATH ? JSON.stringify(file) : null));
+    const { body } = await invoke('GET');
+    expect((body.seasons as { matches: { format: string }[] }[])[0].matches[1].format).toBe('Qualifier 1');
+
+    // An old client sending the old name still saves, under the new name.
+    const { status } = await invoke('POST', { action: 'update', season: SEASON, key: '2026-12-12|Royal Strikers|Ceylon Sharks', match: { format: 'QF2', opponent: 'Royal Strikers', date: '2026-12-12', time: '9:45 AM', ground: 'SCL1' } });
+    expect(status).toBe(200);
+    expect(committedFile().json.matches[1].matchType).toBe('Qualifier 2');
+  });
+
+  it('accepts a start time typed by hand and stores it like the preset ones', async () => {
+    expect((await invoke('POST', { action: 'add', season: SEASON, match: { ...semiFinal, time: '10:05 am' } })).status).toBe(200);
+    expect(committedFile().json.matches[2].time).toBe('10:05 AM');
+    github.commitFiles.mockClear();
+    expect((await invoke('POST', { action: 'add', season: SEASON, match: { ...semiFinal, time: '06:15PM' } })).status).toBe(200);
+    expect(committedFile().json.matches[2].time).toBe('6:15 PM');
+    github.commitFiles.mockClear();
+    for (const time of ['13:00', '13:00 PM', '9:5 AM', 'noon', '']) expect((await invoke('POST', { action: 'add', season: SEASON, match: { ...semiFinal, time } })).status).toBe(400);
+    expect(github.commitFiles).not.toHaveBeenCalled();
+  });
+
   it('refuses a stale key, a clash, an unknown season and bad fields without committing', async () => {
     expect((await invoke('POST', { action: 'delete', season: SEASON, key: '2026-01-01|A|B' })).status).toBe(409);
     expect((await invoke('POST', { action: 'add', season: SEASON, match: { ...semiFinal, date: '2026-12-05', time: '4:30 PM' } })).status).toBe(409);

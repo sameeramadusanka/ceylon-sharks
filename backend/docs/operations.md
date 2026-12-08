@@ -198,7 +198,8 @@ aws logs tail /aws/lambda/ceylon-sharks-availability-notify-potw --since 1h --re
 
 The admin panel's **Schedule** tab (same people as Player of the Week) edits
 the season schedule files in `public/upcoming_schedules/`, mainly to add the
-knockout matches (QF1, QF2, quarter final, semi final, final) that aren't
+knockout matches (Qualifier 1/2, SQF1/2, Eliminator, quarter final, semi
+final, final) that aren't
 known when the league schedule is published. It uses the `admin-schedule`
 Lambda, the same GitHub token and the same branch
 (`PlayerOfTheWeekPublishBranch`):
@@ -209,8 +210,11 @@ Lambda, the same GitHub token and the same branch
   `{ action: "add", season, match }`, `{ action: "update", season, key, match }`
   or `{ action: "delete", season, key }`, where `match` is
   `{ format, opponent, date, time, ground }` and `key` is
-  `date|teamOne|teamTwo` from the list. Formats and grounds are fixed lists in
-  `backend/src/handlers/adminSchedule.ts`. A new match is stored as
+  `date|teamOne|teamTwo` from the list. Formats are a fixed list in
+  `backend/src/matchFormats.ts` (fixtures saved as `QF1`/`QF2` before those
+  were renamed show and email as Qualifier 1/2, and get the new name when next
+  saved) and grounds one in `backend/src/handlers/adminSchedule.ts`. `time` is
+  a preset slot or one typed in the panel; either way it's stored as `9:45 AM`. A new match is stored as
   `Ceylon Sharks` v the opponent with status `Scheduled`; an update keeps the
   fixture's home/away order and the umpire/scorer fields. Two matches at the
   same date and time are refused, and a stale key (someone else changed the

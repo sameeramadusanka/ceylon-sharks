@@ -139,16 +139,18 @@
   text-overflow: ellipsis;
 }
 
-/* iOS Safari gives date inputs a fixed intrinsic width that ignores width: 100%
+/* iOS Safari gives date and time inputs a fixed intrinsic width that ignores width: 100%
    and overflows the form; dropping the native look lets them shrink. */
-.ad-field input[type='date'] {
+.ad-field input[type='date'],
+.ad-field input[type='time'] {
   appearance: none;
   -webkit-appearance: none;
   color-scheme: dark;
   text-align: left;
 }
 
-.ad-field input[type='date']::-webkit-date-and-time-value {
+.ad-field input[type='date']::-webkit-date-and-time-value,
+.ad-field input[type='time']::-webkit-date-and-time-value {
   margin: 0;
   text-align: left;
 }
@@ -636,6 +638,11 @@
 
 .ad-field-row--three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Schedule: the typed start time, under the Start time dropdown. */
+.ad-schedule-other-time {
+  margin-top: 8px;
 }
 
 .ad-hint {
