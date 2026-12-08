@@ -33,7 +33,7 @@ const oversToBalls = (overs: unknown) => {
 // Not counted as a dismissal for averages, same as on a printed scorecard.
 const NOT_OUT_TYPES = new Set(['NOT_OUT', 'RETIRED_HURT']);
 
-function seasonOrder(season: string): number {
+export function seasonOrder(season: string): number {
   const [year, ...rest] = season.split('_');
   return Number(year) * 100 + MONTHS.findIndex((name) => rest.includes(name)) + 1;
 }

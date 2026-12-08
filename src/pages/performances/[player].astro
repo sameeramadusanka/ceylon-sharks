@@ -1,0 +1,261 @@
+---
+// /performances/{playerId}/ - one player's full record: totals, recent form, season by
+// season, personal bests, how they got out and every match they played.
+import PerformancesLayout from '../../components/performances/PerformancesLayout.astro';
+import { loadPerformances } from '../../lib/performancesData';
+import { ALL_SEASONS, ballsToOvers, dismissalLabel, scopeData, summarisePlayers, type PaBatting, type PaBowling, type PlayerSummary } from '../../lib/playerAnalytics';
+import { initials, inningsText, one, seasonLabel, shortDate, shortSeasonLabel, spellText, two, type PerformanceProfile } from '../../lib/performances';
+import team from '../../data/team.json';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const { profiles } = await loadPerformances();
+  return profiles.map((profile, index) => ({
+    params: { player: profile.slug },
+    props: { profile, previous: profiles[index - 1] ?? null, next: profiles[index + 1] ?? null },
+  }));
+}
+
+interface Props {
+  profile: PerformanceProfile;
+  previous: PerformanceProfile | null;
+  next: PerformanceProfile | null;
+}
+
+const { profile, previous, next } = Astro.props;
+const { data } = await loadPerformances();
+const copy = site.performances;
+const fill = (template: string) => template.replaceAll('{team}', team.name).replaceAll('{player}', profile.name);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const sitePath = (path: string) => `${base}/${path.replace(/^\/+/, '')}`;
+const profilePath = (other: PerformanceProfile) => sitePath(`/performances/${other.slug}/`);
+
+const find = (summaries: PlayerSummary[]) => summaries.find((summary) => summary.player.key === profile.key);
+const career = find(summarisePlayers(scopeData(data, ALL_SEASONS)))!;
+const seasons = data.seasons
+  .map((season) => ({ season, summary: find(summarisePlayers(scopeData(data, season))) }))
+  .filter((entry): entry is { season: string; summary: PlayerSummary } => Boolean(entry.summary));
+
+const matchByKey = new Map(data.matches.map((match) => [match.key, match]));
+const opponentOf = (key: string) => matchByKey.get(key)?.opponent ?? '';
+const dateOf = (key: string) => matchByKey.get(key)?.date ?? '';
+const against = (key: string) => `vs ${opponentOf(key)} · ${shortDate(dateOf(key))}`;
+
+// Every match they played, newest first, with what they did in each.
+const playedIn = new Set(data.appearances.filter((entry) => entry.player === profile.key).map((entry) => entry.match));
+const log = data.matches
+  .filter((match) => playedIn.has(match.key))
+  .reverse()
+  .map((match) => ({
+    match,
+    batting: career.innings.find((entry) => entry.match === match.key) ?? null,
+    bowling: career.spells.find((entry) => entry.match === match.key) ?? null,
+    fielding: career.fieldingByMatch.find((entry) => entry.match === match.key) ?? null,
+  }));
+
+const FORM_COUNT = 10;
+const form = career.innings.slice(-FORM_COUNT);
+const formClass = (entry: PaBatting) => (entry.runs >= 50 ? 'is-fifty' : entry.runs >= 25 ? 'is-good' : entry.out && entry.runs === 0 ? 'is-duck' : '');
+const spellForm = career.spells.slice(-FORM_COUNT);
+const spellClass = (entry: PaBowling) => (entry.wickets >= 3 ? 'is-fifty' : entry.wickets >= 1 ? 'is-good' : '');
+
+const bestBy = <T,>(items: T[], score: (item: T) => number) => items.reduce<T | null>((best, item) => (best === null || score(item) > score(best) ? item : best), null);
+const mostSixes = bestBy(career.innings.filter((entry) => entry.sixes > 0), (entry) => entry.sixes);
+const fastest = bestBy(career.innings.filter((entry) => entry.runs >= 20 && entry.balls > 0), (entry) => entry.runs / entry.balls);
+const tightest = bestBy(career.spells.filter((entry) => entry.balls >= 12), (entry) => -entry.runs / entry.balls);
+const mostCatches = bestBy(career.fieldingByMatch.filter((entry) => entry.catches > 0), (entry) => entry.catches);
+
+const bests = [
+  career.batting.highest && { label: 'Highest score', value: `${inningsText(career.batting.highest)} (${career.batting.highest.balls})`, detail: against(career.batting.highest.match) },
+  career.bowling.best && career.bowling.best.wickets > 0 && { label: 'Best bowling', value: `${spellText(career.bowling.best)} (${ballsToOvers(career.bowling.best.balls)} ov)`, detail: against(career.bowling.best.match) },
+  mostSixes && { label: 'Most sixes in an innings', value: String(mostSixes.sixes), detail: against(mostSixes.match) },
+  fastest && { label: 'Fastest 20+', value: `${inningsText(fastest)} off ${fastest.balls}`, detail: `SR ${one((fastest.runs / fastest.balls) * 100)} · ${against(fastest.match)}` },
+  tightest && { label: 'Tightest spell (2+ overs)', value: `${ballsToOvers(tightest.balls)}-${tightest.maidens}-${tightest.runs}-${tightest.wickets}`, detail: `Econ ${two((tightest.runs / tightest.balls) * 6)} · ${against(tightest.match)}` },
+  mostCatches && { label: 'Most catches in a match', value: String(mostCatches.catches), detail: against(mostCatches.match) },
+].filter((entry): entry is { label: string; value: string; detail: string } => Boolean(entry));
+
+const outs = Object.entries(career.batting.dismissals).sort((a, b) => b[1] - a[1]);
+const totalOuts = outs.reduce((total, [, count]) => total + count, 0);
+
+const headline = [
+  ['Matches', String(career.matches)],
+  ['Runs', String(career.batting.runs)],
+  ['Highest', career.batting.highest ? inningsText(career.batting.highest) : '–'],
+  ['Bat avg', two(career.batting.average)],
+  ['Strike rate', one(career.batting.strikeRate)],
+  ['Wickets', String(career.bowling.wickets)],
+  ['Economy', two(career.bowling.economy)],
+  ['Catches', String(career.fielding.catches)],
+];
+const seasonsPlayed = seasons.map((entry) => shortSeasonLabel(entry.season)).join(' · ');
+const scorecardLink = (date: string) => `${sitePath('/')}?scorecard=${date}`;
+const leaderboard = sitePath('/performances/');
+---
+
+<PerformancesLayout title={fill(copy.profileTitle)} description={fill(copy.profileDescription)} pagePath={`performances/${profile.slug}/`}>
+  <nav class="perf-crumbs" aria-label="Breadcrumb">
+    <a href={leaderboard}>← {copy.allPlayers}</a>
+  </nav>
+
+  <section class="perf-hero">
+    <div class="perf-avatar perf-avatar--large">
+      {profile.photo ? <img src={profile.photo} alt={profile.name} /> : <span aria-hidden="true">{initials(profile.name)}</span>}
+    </div>
+    <div>
+      <p class="perf-kicker">{[profile.role, profile.number ? `#${profile.number}` : null].filter(Boolean).join(' · ') || team.name}</p>
+      <h1>{profile.name}</h1>
+      <p class="perf-hero__meta">{seasonsPlayed}</p>
+    </div>
+  </section>
+
+  <section class="perf-section" aria-labelledby="career-heading">
+    <h2 id="career-heading">{copy.career}</h2>
+    <dl class="perf-tiles">
+      {headline.map(([label, value]) => (
+        <div><dt>{label}</dt><dd>{value}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="perf-section" aria-labelledby="form-heading">
+    <h2 id="form-heading">{copy.recentForm}</h2>
+    <div class="perf-form-rows">
+      <div class="perf-form-row">
+        <span class="perf-form-row__label">Batting</span>
+        {form.length > 0 ? (
+          <ol class="perf-form">
+            {form.map((entry) => (
+              <li class={formClass(entry)} title={`${inningsText(entry)} (${entry.balls}) ${against(entry.match)}`}>{inningsText(entry)}</li>
+            ))}
+          </ol>
+        ) : <span class="perf-empty">{copy.noBatting}</span>}
+      </div>
+      <div class="perf-form-row">
+        <span class="perf-form-row__label">Bowling</span>
+        {spellForm.length > 0 ? (
+          <ol class="perf-form">
+            {spellForm.map((entry) => (
+              <li class={spellClass(entry)} title={`${spellText(entry)} (${ballsToOvers(entry.balls)} ov) ${against(entry.match)}`}>{spellText(entry)}</li>
+            ))}
+          </ol>
+        ) : <span class="perf-empty">{copy.noBowling}</span>}
+      </div>
+    </div>
+    <p class="perf-footnote">Oldest on the left, latest on the right. {copy.notOutsNote}</p>
+  </section>
+
+  <section class="perf-section" aria-labelledby="seasons-heading">
+    <h2 id="seasons-heading">{copy.bySeason}</h2>
+    <div class="perf-table-wrap">
+      <table class="perf-table perf-table--compact">
+        <thead>
+          <tr>
+            <th scope="col" class="perf-name">Season</th>
+            <th scope="col">M</th><th scope="col">Inn</th><th scope="col">Runs</th><th scope="col">HS</th><th scope="col">Avg</th><th scope="col">SR</th>
+            <th scope="col">Ov</th><th scope="col">Wkts</th><th scope="col">Best</th><th scope="col">Econ</th><th scope="col">Ct</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...seasons, { season: ALL_SEASONS, summary: career }].map(({ season, summary }) => (
+            <tr class={season === ALL_SEASONS ? 'is-total' : ''}>
+              <th scope="row" class="perf-name"><a href={`${leaderboard}?season=${season}&tab=batting`}>{season === ALL_SEASONS ? seasonLabel(season) : shortSeasonLabel(season)}</a></th>
+              <td>{summary.matches}</td>
+              <td>{summary.batting.innings}</td>
+              <td>{summary.batting.runs}</td>
+              <td>{summary.batting.highest ? inningsText(summary.batting.highest) : '–'}</td>
+              <td>{two(summary.batting.average)}</td>
+              <td>{one(summary.batting.strikeRate)}</td>
+              <td>{summary.bowling.balls ? ballsToOvers(summary.bowling.balls) : '–'}</td>
+              <td>{summary.bowling.wickets}</td>
+              <td>{summary.bowling.best ? spellText(summary.bowling.best) : '–'}</td>
+              <td>{two(summary.bowling.economy)}</td>
+              <td>{summary.fielding.catches}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="perf-split">
+    {bests.length > 0 && (
+      <section class="perf-section" aria-labelledby="bests-heading">
+        <h2 id="bests-heading">{copy.personalBests}</h2>
+        <ul class="perf-bests">
+          {bests.map((best) => (
+            <li><span>{best.label}</span><strong>{best.value}</strong><small>{best.detail}</small></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {totalOuts > 0 && (
+      <section class="perf-section" aria-labelledby="outs-heading">
+        <h2 id="outs-heading">{copy.howOut}</h2>
+        <ul class="perf-bars">
+          {outs.map(([type, count]) => (
+            <li>
+              <span>{dismissalLabel(type)}</span>
+              <span class="perf-bar"><span style={`width: ${(count / totalOuts) * 100}%`}></span></span>
+              <b>{count} <small>({Math.round((count / totalOuts) * 100)}%)</small></b>
+            </li>
+          ))}
+        </ul>
+        <p class="perf-footnote">{career.batting.notOuts} not out in {career.batting.innings} innings.</p>
+      </section>
+    )}
+  </div>
+
+  <section class="perf-section" aria-labelledby="log-heading">
+    <h2 id="log-heading">{copy.matchLog}</h2>
+    <div class="perf-table-wrap">
+      <table class="perf-table perf-table--log">
+        <thead>
+          <tr>
+            <th scope="col" class="perf-name">Match</th>
+            <th scope="col">Batting</th>
+            <th scope="col">Bowling</th>
+            <th scope="col">Fielding</th>
+            <th scope="col"><span class="perf-sr">{copy.viewScorecard}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {log.map(({ match, batting, bowling, fielding }) => (
+            <tr>
+              <th scope="row" class="perf-name">
+                <b>vs {match.opponent}</b>
+                <small>{shortDate(match.date)}<span class="perf-hide-sm"> · {shortSeasonLabel(match.season)}</span></small>
+              </th>
+              <td>
+                {batting ? (
+                  <>
+                    <b>{inningsText(batting)}</b> ({batting.balls})
+                    <small>{batting.out ? dismissalLabel(batting.dismissal) : 'Not out'} · #{batting.position}{batting.sixes ? ` · ${batting.sixes}×6` : ''}</small>
+                  </>
+                ) : <span class="perf-empty">DNB</span>}
+              </td>
+              <td>
+                {bowling ? (
+                  <>
+                    <b>{spellText(bowling)}</b>
+                    <small>{ballsToOvers(bowling.balls)} ov · econ {two((bowling.runs / bowling.balls) * 6)}</small>
+                  </>
+                ) : <span class="perf-empty">–</span>}
+              </td>
+              <td>
+                {fielding ? [fielding.catches && `${fielding.catches} ct`, fielding.runOuts && `${fielding.runOuts} ro`, fielding.stumpings && `${fielding.stumpings} st`].filter(Boolean).join(', ') : <span class="perf-empty">–</span>}
+              </td>
+              <td><a class="perf-scorecard-link" href={scorecardLink(match.date)}>{copy.viewScorecard} →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <nav class="perf-pager" aria-label="Other players">
+    {previous ? <a href={profilePath(previous)}>← {previous.name}</a> : <span></span>}
+    <a href={leaderboard}>{copy.allPlayers}</a>
+    {next ? <a href={profilePath(next)}>{next.name} →</a> : <span></span>}
+  </nav>
+</PerformancesLayout>
