@@ -182,7 +182,7 @@ describe('schedules', () => {
     const upload = clone(SCHEDULE);
     upload.season.name = 'Something else';
     upload.matches.push({ ...upload.matches[0], date: '2026-12-19', matchType: 'Semi Final', teamOne: 'Ceylon Sharks', teamTwo: 'Cool Stars', time: '2:15 PM' });
-    upload.matches[9].ground = 'KRJ';
+    upload.matches[9].ground = 'KRC';
     upload.matches.splice(10, 1);
     const result = plan([{ name: 'schedule (1).json', content: upload }]);
     const item = result.items[0];
