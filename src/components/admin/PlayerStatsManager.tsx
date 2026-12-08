@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { BarList, ChartReadout, ColumnChart, type ChartPoint } from '../charts/Charts';
 import {
   ALL_SEASONS,
   RECENT_COUNT,
@@ -96,145 +97,6 @@ function TrendBadge({ trend, kind }: { trend: Trend | null; kind: 'batting' | 'b
   );
 }
 
-/** Width of an element, kept up to date, so charts draw in real pixels (text stays readable on phones). */
-function useWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
-  const ref = useRef<T>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
-    observer.observe(element);
-    setWidth(Math.floor(element.getBoundingClientRect().width));
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width];
-}
-
-/** A nice round top for the y-axis. */
-function niceMax(value: number): number {
-  if (value <= 0) return 1;
-  const step = 10 ** Math.floor(Math.log10(value));
-  for (const multiple of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (multiple * step >= value) return multiple * step;
-  return 10 * step;
-}
-
-interface ChartPoint {
-  value: number;
-  /** Readout shown when the point is hovered or tapped. */
-  caption: string;
-  /** Drawn lighter - e.g. a not-out innings. */
-  muted?: boolean;
-  date: string;
-}
-
-interface ColumnChartProps {
-  points: ChartPoint[];
-  kind: 'bar' | 'line';
-  ariaLabel: string;
-  reference?: { value: number; label: string };
-  format?: (value: number) => string;
-  /** Shared hover for charts drawn one above the other. */
-  active: number | null;
-  onActive: (index: number | null) => void;
-  height?: number;
-  /** Label the highest point - off where the highest isn't the best (economy). */
-  labelPeak?: boolean;
-}
-
-function ColumnChart({ points, kind, ariaLabel, reference, format = (value) => String(value), active, onActive, height = 150, labelPeak = true }: ColumnChartProps) {
-  const [ref, width] = useWidth<HTMLDivElement>();
-  const pad = { left: 30, right: 8, top: 16, bottom: 22 };
-  const plotWidth = Math.max(0, width - pad.left - pad.right);
-  const plotHeight = height - pad.top - pad.bottom;
-  const max = niceMax(Math.max(...points.map((point) => point.value), reference?.value ?? 0));
-  const band = points.length ? plotWidth / points.length : 0;
-  const barWidth = Math.max(2, Math.min(28, band - 4));
-  const x = (index: number) => pad.left + band * index + band / 2;
-  const y = (value: number) => pad.top + plotHeight - (value / max) * plotHeight;
-  // Counts (runs, wickets) only get whole-number ticks: no "0.5 wickets".
-  const allWhole = points.every((point) => Number.isInteger(point.value));
-  const ticks = [0, max / 2, max].filter((tick) => !allWhole || Number.isInteger(tick));
-  const peak = points.reduce((best, point, index) => (point.value > (points[best]?.value ?? -1) ? index : best), 0);
-
-  return (
-    <div className="ad-ps-chart" ref={ref} onMouseLeave={() => onActive(null)}>
-      {width > 0 && (
-        <svg width={width} height={height} role="img" aria-label={ariaLabel}>
-          {ticks.map((tick) => (
-            <g key={tick}>
-              <line className="ad-ps-chart__grid" x1={pad.left} x2={width - pad.right} y1={y(tick)} y2={y(tick)} />
-              <text className="ad-ps-chart__tick" x={pad.left - 6} y={y(tick) + 3} textAnchor="end">
-                {format(Math.round(tick * 10) / 10)}
-              </text>
-            </g>
-          ))}
-          {active !== null && <rect className="ad-ps-chart__hover" x={pad.left + band * active} y={pad.top} width={band} height={plotHeight} />}
-          {kind === 'bar' &&
-            points.map((point, index) => {
-              const top = y(point.value);
-              const barHeight = Math.max(point.value > 0 ? 2 : 0, pad.top + plotHeight - top);
-              const left = x(index) - barWidth / 2;
-              const radius = Math.min(4, barWidth / 2, barHeight);
-              const bottom = pad.top + plotHeight;
-              const path = `M${left},${bottom} V${bottom - barHeight + radius} Q${left},${bottom - barHeight} ${left + radius},${bottom - barHeight} H${left + barWidth - radius} Q${left + barWidth},${bottom - barHeight} ${left + barWidth},${bottom - barHeight + radius} V${bottom} Z`;
-              return barHeight > 0 ? <path key={index} d={path} className={point.muted ? 'ad-ps-chart__bar ad-ps-chart__bar--muted' : 'ad-ps-chart__bar'} /> : null;
-            })}
-          {kind === 'line' && (
-            <>
-              <polyline className="ad-ps-chart__line" points={points.map((point, index) => `${x(index)},${y(point.value)}`).join(' ')} />
-              {points.map((point, index) => (
-                <circle key={index} className="ad-ps-chart__dot" cx={x(index)} cy={y(point.value)} r={4} />
-              ))}
-            </>
-          )}
-          {reference && (
-            <g>
-              <line className="ad-ps-chart__reference" x1={pad.left} x2={width - pad.right} y1={y(reference.value)} y2={y(reference.value)} />
-              <text className="ad-ps-chart__reference-label" x={width - pad.right} y={y(reference.value) - 4} textAnchor="end">
-                {reference.label}
-              </text>
-            </g>
-          )}
-          {/* One direct label: the highest value. Everything else is in the readout. */}
-          {labelPeak && points.length > 0 && points[peak].value > 0 && (
-            <text className="ad-ps-chart__peak" x={x(peak)} y={y(points[peak].value) - 5} textAnchor="middle">
-              {format(points[peak].value)}
-              {points[peak].muted ? '*' : ''}
-            </text>
-          )}
-          {points.length > 0 && (
-            <>
-              <text className="ad-ps-chart__tick" x={x(0)} y={height - 6} textAnchor={points.length === 1 ? 'middle' : 'start'} dx={points.length === 1 ? 0 : -band / 2 + 2}>
-                {shortDate(points[0].date)}
-              </text>
-              {points.length > 1 && (
-                <text className="ad-ps-chart__tick" x={x(points.length - 1)} y={height - 6} textAnchor="end" dx={band / 2 - 2}>
-                  {shortDate(points[points.length - 1].date)}
-                </text>
-              )}
-            </>
-          )}
-          {points.map((point, index) => (
-            <rect
-              key={index}
-              className="ad-ps-chart__hit"
-              x={pad.left + band * index}
-              y={pad.top}
-              width={band}
-              height={plotHeight}
-              onMouseEnter={() => onActive(index)}
-              onClick={() => onActive(index)}
-            >
-              <title>{point.caption}</title>
-            </rect>
-          ))}
-        </svg>
-      )}
-    </div>
-  );
-}
-
 function Sparkline({ values, label }: { values: number[]; label: string }) {
   if (values.length < 2) return <span className="ad-ps-spark ad-ps-spark--empty" aria-hidden="true" />;
   const width = 64;
@@ -251,33 +113,6 @@ function Sparkline({ values, label }: { values: number[]; label: string }) {
   );
 }
 
-interface BarRow {
-  key: string | number;
-  label: ReactNode;
-  value: number;
-  valueText: string;
-  detail?: ReactNode;
-}
-
-/** Horizontal bars in HTML: each row labelled, valued and explained in text, so no hover is needed. */
-function BarList({ rows, ariaLabel }: { rows: BarRow[]; ariaLabel: string }) {
-  const max = Math.max(1, ...rows.map((row) => row.value));
-  return (
-    <ul className="ad-ps-bars" aria-label={ariaLabel}>
-      {rows.map((row) => (
-        <li key={row.key} className="ad-ps-bars__row">
-          <span className="ad-ps-bars__label">{row.label}</span>
-          <span className="ad-ps-bars__track">
-            <span className="ad-ps-bars__fill" style={{ width: `${(row.value / max) * 100}%` }} />
-          </span>
-          <span className="ad-ps-bars__value">{row.valueText}</span>
-          {row.detail && <span className="ad-ps-bars__detail">{row.detail}</span>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Tiles({ items }: { items: [string, string][] }) {
   return (
     <dl className="ad-ps-tiles">
@@ -288,14 +123,6 @@ function Tiles({ items }: { items: [string, string][] }) {
         </div>
       ))}
     </dl>
-  );
-}
-
-function ChartReadout({ text, fallback }: { text?: string; fallback: string }) {
-  return (
-    <p className="ad-ps-readout" aria-live="polite">
-      {text ?? fallback}
-    </p>
   );
 }
 
@@ -368,6 +195,7 @@ function PlayerProfile({ summary, opponents, season, onBack }: { summary: Player
               <span><i className="ad-ps-swatch ad-ps-swatch--dashed" /> Average per innings</span>
             </div>
             <ColumnChart
+              classBase="ad-ps-chart"
               kind="bar"
               points={inningsPoints}
               ariaLabel={`Runs in each of ${summary.player.name}'s innings, oldest first`}
@@ -375,17 +203,18 @@ function PlayerProfile({ summary, opponents, season, onBack }: { summary: Player
               active={activeInnings}
               onActive={setActiveInnings}
             />
-            <ChartReadout text={activeInnings === null ? undefined : inningsPoints[activeInnings]?.caption} fallback="Hover or tap a bar for that innings." />
+            <ChartReadout className="ad-ps-readout" text={activeInnings === null ? undefined : inningsPoints[activeInnings]?.caption} fallback="Hover or tap a bar for that innings." />
 
             {dismissalRows.length > 0 && (
               <>
                 <h3 className="ad-ps-subtitle">How they got out</h3>
-                <BarList rows={dismissalRows} ariaLabel="Dismissals by type" />
+                <BarList classBase="ad-ps-bars" rows={dismissalRows} ariaLabel="Dismissals by type" />
               </>
             )}
 
             <h3 className="ad-ps-subtitle">By batting position</h3>
             <BarList
+              classBase="ad-ps-bars"
               ariaLabel="Runs per innings at each batting position"
               rows={[...positions.entries()]
                 .sort((a, b) => a[0] - b[0])
@@ -426,13 +255,14 @@ function PlayerProfile({ summary, opponents, season, onBack }: { summary: Player
               ]}
             />
             <h3 className="ad-ps-subtitle">Wickets per match</h3>
-            <ColumnChart kind="bar" points={wicketPoints} ariaLabel="Wickets in each spell, oldest first" active={activeSpell} onActive={setActiveSpell} height={120} />
+            <ColumnChart classBase="ad-ps-chart" kind="bar" points={wicketPoints} ariaLabel="Wickets in each spell, oldest first" active={activeSpell} onActive={setActiveSpell} height={120} />
             <h3 className="ad-ps-subtitle">Economy per match</h3>
             <div className="ad-ps-legend">
               <span><i className="ad-ps-swatch ad-ps-swatch--dot" /> Runs per over</span>
               <span><i className="ad-ps-swatch ad-ps-swatch--dashed" /> Overall economy</span>
             </div>
             <ColumnChart
+              classBase="ad-ps-chart"
               kind="line"
               points={economyPoints}
               ariaLabel="Economy rate in each spell, oldest first"
@@ -442,7 +272,7 @@ function PlayerProfile({ summary, opponents, season, onBack }: { summary: Player
               onActive={setActiveSpell}
               height={140}
             />
-            <ChartReadout text={activeSpell === null ? undefined : wicketPoints[activeSpell]?.caption} fallback="Hover or tap a match for that spell." />
+            <ChartReadout className="ad-ps-readout" text={activeSpell === null ? undefined : wicketPoints[activeSpell]?.caption} fallback="Hover or tap a match for that spell." />
           </>
         )}
       </section>
@@ -636,6 +466,7 @@ export default function PlayerStatsManager({ data }: PlayerStatsManagerProps) {
           <section className="ad-schedule-section">
             <h2 className="ad-schedule-section__title">Runs per innings by batting position</h2>
             <BarList
+              classBase="ad-ps-bars"
               ariaLabel="Runs per innings at each batting position"
               rows={positions.map((position) => ({
                 key: position.position,
@@ -653,6 +484,7 @@ export default function PlayerStatsManager({ data }: PlayerStatsManagerProps) {
           <section className="ad-schedule-section">
             <h2 className="ad-schedule-section__title">Average partnership by wicket</h2>
             <BarList
+              classBase="ad-ps-bars"
               ariaLabel="Average partnership for each wicket"
               rows={partnerships.map((stand) => ({
                 key: stand.wicket,

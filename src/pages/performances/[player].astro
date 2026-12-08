@@ -2,6 +2,7 @@
 // /performances/{playerId}/ - one player's full record: totals, recent form, season by
 // season, personal bests, how they got out and every match they played.
 import PerformancesLayout from '../../components/performances/PerformancesLayout.astro';
+import PlayerCharts from '../../components/performances/PlayerCharts';
 import { loadPerformances } from '../../lib/performancesData';
 import { ALL_SEASONS, ballsToOvers, dismissalLabel, scopeData, summarisePlayers, type PaBatting, type PaBowling, type PlayerSummary } from '../../lib/playerAnalytics';
 import { initials, inningsText, one, seasonLabel, shortDate, shortSeasonLabel, spellText, two, type PerformanceProfile } from '../../lib/performances';
@@ -43,6 +44,8 @@ const against = (key: string) => `vs ${opponentOf(key)} · ${shortDate(dateOf(ke
 
 // Every match they played, newest first, with what they did in each.
 const playedIn = new Set(data.appearances.filter((entry) => entry.player === profile.key).map((entry) => entry.match));
+// Just the matches this player's charts need, so the page doesn't ship every match.
+const chartMatches = data.matches.filter((match) => playedIn.has(match.key)).map(({ key, season, date, opponent }) => ({ key, season, date, opponent }));
 const log = data.matches
   .filter((match) => playedIn.has(match.key))
   .reverse()
@@ -143,6 +146,17 @@ const leaderboard = sitePath('/performances/');
     </div>
     <p class="perf-footnote">Oldest on the left, latest on the right. {copy.notOutsNote}</p>
   </section>
+
+  <PlayerCharts
+    client:visible
+    name={profile.name}
+    innings={career.innings}
+    spells={career.spells}
+    matches={chartMatches}
+    runsPerInnings={career.batting.runsPerInnings}
+    strikeRate={career.batting.strikeRate}
+    economy={career.bowling.economy}
+  />
 
   <section class="perf-section" aria-labelledby="seasons-heading">
     <h2 id="seasons-heading">{copy.bySeason}</h2>
