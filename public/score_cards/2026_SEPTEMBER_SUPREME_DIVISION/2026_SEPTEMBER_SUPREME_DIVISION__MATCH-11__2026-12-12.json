@@ -92,7 +92,7 @@
           "dismissal": {
             "type": "CAUGHT",
             "fielder": "Chamara Jayalath",
-            "bowler": "Lasitha Lokuge"
+            "bowler": "Hasitha De Silva"
           },
           "runs": 5,
           "balls": 5,
@@ -229,15 +229,15 @@
           "maidens": 0
         },
         {
-          "player": "Lasitha Lokuge",
-          "overs": "2",
-          "runs": 16,
+          "player": "Hasitha De Silva",
+          "overs": "3",
+          "runs": 35,
           "wickets": 1,
-          "noBalls": 0,
-          "economy": 8,
+          "noBalls": 1,
+          "economy": 11.67,
           "hattricks": 0,
-          "wides": 0,
-          "dotBalls": 4,
+          "wides": 1,
+          "dotBalls": 5,
           "maidens": 0
         },
         {
@@ -250,18 +250,6 @@
           "hattricks": 0,
           "wides": 2,
           "dotBalls": 7,
-          "maidens": 0
-        },
-        {
-          "player": "Hasitha De Silva",
-          "overs": "1",
-          "runs": 19,
-          "wickets": 0,
-          "noBalls": 1,
-          "economy": 19,
-          "hattricks": 0,
-          "wides": 1,
-          "dotBalls": 1,
           "maidens": 0
         }
       ],
