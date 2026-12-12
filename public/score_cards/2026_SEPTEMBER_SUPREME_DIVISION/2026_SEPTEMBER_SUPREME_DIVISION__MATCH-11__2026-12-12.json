@@ -1,0 +1,607 @@
+{
+  "match": {
+    "competition": "2026 SEPTEMBER SUPREME DIVISION",
+    "date": "2026-12-12",
+    "teams": {
+      "home": {
+        "name": "Royal Strikers",
+        "shortName": "Royal Strikers"
+      },
+      "away": {
+        "name": "Ceylon Sharks",
+        "shortName": "Ceylon Sharks"
+      }
+    },
+    "result": {
+      "winner": "Ceylon Sharks",
+      "resultType": "WON",
+      "margin": {
+        "type": "WICKETS",
+        "value": 4
+      },
+      "summary": "Ceylon Sharks won by 4 wickets"
+    },
+    "id": "2026 SEPTEMBER SUPREME DIVISION",
+    "matchTitle": "Royal Strikers Vs Ceylon Sharks"
+  },
+  "innings": [
+    {
+      "team": "Royal Strikers",
+      "score": {
+        "runs": 100,
+        "wickets": 7,
+        "overs": "15",
+        "display": "100/7",
+        "runRate": 6.67
+      },
+      "batting": [
+        {
+          "player": "Soundar Murugesan",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Sameera Perera",
+            "bowler": "Gagith Abeysekara"
+          },
+          "runs": 5,
+          "balls": 10,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 50
+        },
+        {
+          "player": "Prasanth Chandran",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Hasanka Chandrasena",
+            "bowler": "Sampath Basnagoda"
+          },
+          "runs": 0,
+          "balls": 2,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Anandhu CK",
+          "dismissal": {
+            "type": "BOWLED",
+            "fielder": null,
+            "bowler": "Sameera Perera"
+          },
+          "runs": 7,
+          "balls": 19,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 36.84
+        },
+        {
+          "player": "Senthil Kumar",
+          "dismissal": {
+            "type": "BOWLED",
+            "fielder": null,
+            "bowler": "Nuwan Sanjeewa"
+          },
+          "runs": 3,
+          "balls": 5,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 60
+        },
+        {
+          "player": "Zaheer Thanesh",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Chamara Jayalath",
+            "bowler": "Lasitha Lokuge"
+          },
+          "runs": 5,
+          "balls": 5,
+          "sixes": 0,
+          "fours": 1,
+          "strikeRate": 100
+        },
+        {
+          "player": "Shanmugam Murugappan",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Hasanka Chandrasena",
+            "bowler": "Sampath Basnagoda"
+          },
+          "runs": 24,
+          "balls": 15,
+          "sixes": 3,
+          "fours": 0,
+          "strikeRate": 160
+        },
+        {
+          "player": "Bennis Anandan",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Hasanka Chandrasena",
+            "bowler": "Chamara Jayalath"
+          },
+          "runs": 15,
+          "balls": 20,
+          "sixes": 1,
+          "fours": 0,
+          "strikeRate": 75
+        },
+        {
+          "player": "Arul Samy John Ravi Shankar",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 8,
+          "balls": 9,
+          "sixes": 1,
+          "fours": 0,
+          "strikeRate": 88.89
+        },
+        {
+          "player": "Periyasamy Ganapathi 17",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 16,
+          "balls": 6,
+          "sixes": 2,
+          "fours": 0,
+          "strikeRate": 266.67
+        },
+        {
+          "player": "Solaiappan Palaniappan",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Alagappan Alagu PL",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        }
+      ],
+      "bowling": [
+        {
+          "player": "Sampath Basnagoda",
+          "overs": "3",
+          "runs": 14,
+          "wickets": 2,
+          "noBalls": 0,
+          "economy": 4.67,
+          "hattricks": 0,
+          "wides": 6,
+          "dotBalls": 11,
+          "maidens": 0
+        },
+        {
+          "player": "Gagith Abeysekara",
+          "overs": "3",
+          "runs": 8,
+          "wickets": 1,
+          "noBalls": 0,
+          "economy": 2.67,
+          "hattricks": 0,
+          "wides": 1,
+          "dotBalls": 12,
+          "maidens": 0
+        },
+        {
+          "player": "Chamara Jayalath",
+          "overs": "3",
+          "runs": 24,
+          "wickets": 1,
+          "noBalls": 0,
+          "economy": 8,
+          "hattricks": 0,
+          "wides": 6,
+          "dotBalls": 11,
+          "maidens": 0
+        },
+        {
+          "player": "Nuwan Sanjeewa",
+          "overs": "1",
+          "runs": 2,
+          "wickets": 1,
+          "noBalls": 0,
+          "economy": 2,
+          "hattricks": 0,
+          "wides": 0,
+          "dotBalls": 4,
+          "maidens": 0
+        },
+        {
+          "player": "Lasitha Lokuge",
+          "overs": "2",
+          "runs": 16,
+          "wickets": 1,
+          "noBalls": 0,
+          "economy": 8,
+          "hattricks": 0,
+          "wides": 0,
+          "dotBalls": 4,
+          "maidens": 0
+        },
+        {
+          "player": "Sameera Perera",
+          "overs": "2",
+          "runs": 17,
+          "wickets": 1,
+          "noBalls": 0,
+          "economy": 8.5,
+          "hattricks": 0,
+          "wides": 2,
+          "dotBalls": 7,
+          "maidens": 0
+        },
+        {
+          "player": "Hasitha De Silva",
+          "overs": "1",
+          "runs": 19,
+          "wickets": 0,
+          "noBalls": 1,
+          "economy": 19,
+          "hattricks": 0,
+          "wides": 1,
+          "dotBalls": 1,
+          "maidens": 0
+        }
+      ],
+      "extras": {
+        "byes": 0,
+        "penalty": 0,
+        "legByes": 0,
+        "wides": 16,
+        "noBalls": 1,
+        "total": 17
+      },
+      "opponent": "Ceylon Sharks",
+      "inningsNumber": 1,
+      "fallOfWickets": [
+        {
+          "wicketNumber": 1,
+          "player": "Prasanth Chandran",
+          "score": 3,
+          "over": "0.3"
+        },
+        {
+          "wicketNumber": 2,
+          "player": "Soundar Murugesan",
+          "score": 12,
+          "over": "3.1"
+        },
+        {
+          "wicketNumber": 3,
+          "player": "Senthil Kumar",
+          "score": 21,
+          "over": "5.2"
+        },
+        {
+          "wicketNumber": 4,
+          "player": "Zaheer Thanesh",
+          "score": 26,
+          "over": "6.2"
+        },
+        {
+          "wicketNumber": 5,
+          "player": "Anandhu CK",
+          "score": 38,
+          "over": "7.4"
+        },
+        {
+          "wicketNumber": 6,
+          "player": "Shanmugam Murugappan",
+          "score": 61,
+          "over": "10.4"
+        },
+        {
+          "wicketNumber": 7,
+          "player": "Bennis Anandan",
+          "score": 81,
+          "over": "13.6"
+        }
+      ]
+    },
+    {
+      "team": "Ceylon Sharks",
+      "score": {
+        "runs": 101,
+        "wickets": 6,
+        "overs": "13.2",
+        "display": "101/6",
+        "runRate": 7.57
+      },
+      "batting": [
+        {
+          "player": "Hasanka Chandrasena",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Shanmugam Murugappan",
+            "bowler": "Alagappan Alagu PL"
+          },
+          "runs": 28,
+          "balls": 30,
+          "sixes": 3,
+          "fours": 1,
+          "strikeRate": 93.33
+        },
+        {
+          "player": "Hasitha De Silva",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Periyasamy Ganapathi 17",
+            "bowler": "Alagappan Alagu PL"
+          },
+          "runs": 16,
+          "balls": 13,
+          "sixes": 2,
+          "fours": 0,
+          "strikeRate": 123.08
+        },
+        {
+          "player": "Kasun Sampath",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Periyasamy Ganapathi 17",
+            "bowler": "Senthil Kumar"
+          },
+          "runs": 12,
+          "balls": 5,
+          "sixes": 2,
+          "fours": 0,
+          "strikeRate": 240
+        },
+        {
+          "player": "Chinthaka Rajarathna",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Periyasamy Ganapathi 17",
+            "bowler": "Shanmugam Murugappan"
+          },
+          "runs": 24,
+          "balls": 19,
+          "sixes": 3,
+          "fours": 0,
+          "strikeRate": 126.32
+        },
+        {
+          "player": "Sameera Perera",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Zaheer Thanesh",
+            "bowler": "Senthil Kumar"
+          },
+          "runs": 2,
+          "balls": 6,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 33.33
+        },
+        {
+          "player": "Gagith Abeysekara",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Periyasamy Ganapathi 17",
+            "bowler": "Soundar Murugesan"
+          },
+          "runs": 2,
+          "balls": 6,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 33.33
+        },
+        {
+          "player": "Chamara Jayalath",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 1,
+          "balls": 1,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 100
+        },
+        {
+          "player": "Sampath Basnagoda",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Lasitha Lokuge",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Nuwan Sanjeewa",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Sameera Madusanka",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        }
+      ],
+      "bowling": [
+        {
+          "player": "Arul Samy John Ravi Shankar",
+          "overs": "2",
+          "runs": 22,
+          "wickets": 0,
+          "noBalls": 0,
+          "economy": 11,
+          "hattricks": 0,
+          "wides": 2,
+          "dotBalls": 7,
+          "maidens": 0
+        },
+        {
+          "player": "Solaiappan Palaniappan",
+          "overs": "3",
+          "runs": 27,
+          "wickets": 0,
+          "noBalls": 0,
+          "economy": 9,
+          "hattricks": 0,
+          "wides": 3,
+          "dotBalls": 10,
+          "maidens": 0
+        },
+        {
+          "player": "Alagappan Alagu PL",
+          "overs": "3",
+          "runs": 14,
+          "wickets": 2,
+          "noBalls": 0,
+          "economy": 4.67,
+          "hattricks": 0,
+          "wides": 2,
+          "dotBalls": 14,
+          "maidens": 0
+        },
+        {
+          "player": "Senthil Kumar",
+          "overs": "3",
+          "runs": 13,
+          "wickets": 2,
+          "noBalls": 0,
+          "economy": 4.33,
+          "hattricks": 0,
+          "wides": 5,
+          "dotBalls": 11,
+          "maidens": 0
+        },
+        {
+          "player": "Soundar Murugesan",
+          "overs": "1.2",
+          "runs": 12,
+          "wickets": 1,
+          "noBalls": 0,
+          "economy": 9,
+          "hattricks": 0,
+          "wides": 3,
+          "dotBalls": 4,
+          "maidens": 0
+        },
+        {
+          "player": "Shanmugam Murugappan",
+          "overs": "1",
+          "runs": 13,
+          "wickets": 1,
+          "noBalls": 0,
+          "economy": 13,
+          "hattricks": 0,
+          "wides": 1,
+          "dotBalls": 4,
+          "maidens": 0
+        }
+      ],
+      "extras": {
+        "byes": 0,
+        "penalty": 0,
+        "legByes": 0,
+        "wides": 16,
+        "noBalls": 0,
+        "total": 16
+      },
+      "opponent": "Royal Strikers",
+      "inningsNumber": 2,
+      "fallOfWickets": [
+        {
+          "wicketNumber": 1,
+          "player": "Hasitha De Silva",
+          "score": 38,
+          "over": "4.6"
+        },
+        {
+          "wicketNumber": 2,
+          "player": "Kasun Sampath",
+          "score": 59,
+          "over": "7.2"
+        },
+        {
+          "wicketNumber": 3,
+          "player": "Hasanka Chandrasena",
+          "score": 66,
+          "over": "8.4"
+        },
+        {
+          "wicketNumber": 4,
+          "player": "Chinthaka Rajarathna",
+          "score": 95,
+          "over": "11.6"
+        },
+        {
+          "wicketNumber": 5,
+          "player": "Sameera Perera",
+          "score": 95,
+          "over": "12.1"
+        },
+        {
+          "wicketNumber": 6,
+          "player": "Gagith Abeysekara",
+          "score": 100,
+          "over": "13.2"
+        }
+      ]
+    }
+  ],
+  "matchSummary": {
+    "secondInnings": "Ceylon Sharks 101/6 (13.2 overs)",
+    "winner": "Ceylon Sharks",
+    "margin": "4 wickets",
+    "firstInnings": "Royal Strikers 100/7 (15 overs)"
+  }
+}

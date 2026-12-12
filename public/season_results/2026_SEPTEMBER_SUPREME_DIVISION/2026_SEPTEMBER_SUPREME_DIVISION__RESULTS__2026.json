@@ -94,6 +94,15 @@
         "teamTwo": "Ceylon Sharks",
         "result": "Abandoned.",
         "scoreSummary": "Sengkang Tigers: 0/0(0)Ceylon Sharks: 0/0(0)"
+      },
+      {
+        "id": 11,
+        "format": "League",
+        "date": "2026-12-12",
+        "teamOne": "Royal Strikers",
+        "teamTwo": "Ceylon Sharks",
+        "result": "Ceylon Sharks won by 4 Wickets",
+        "scoreSummary": "Royal Strikers: 100/7(15)Ceylon Sharks: 101/6(13.2)"
       }
     ]
   }

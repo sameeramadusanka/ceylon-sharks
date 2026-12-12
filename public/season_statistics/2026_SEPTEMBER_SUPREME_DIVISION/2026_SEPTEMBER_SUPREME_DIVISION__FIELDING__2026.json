@@ -7,167 +7,167 @@
       {
         "rank": 1,
         "player": "Hasanka Chandrasena",
+        "stumpings": 1,
+        "wicketKeeperCatches": 15,
+        "indirectRunOuts": 0,
+        "totalDismissals": 17,
         "team": null,
         "catches": 1,
-        "wicketKeeperCatches": 12,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 1,
-        "totalDismissals": 14
+        "directRunOuts": 0
       },
       {
         "rank": 2,
         "player": "Tharindu Hettiarachchi",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 5,
         "team": null,
         "catches": 4,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 1,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 5
+        "directRunOuts": 1
       },
       {
         "rank": 3,
         "player": "Chamara Jayalath",
-        "team": null,
-        "catches": 2,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 1,
-        "indirectRunOuts": 1,
         "stumpings": 0,
-        "totalDismissals": 4
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 1,
+        "totalDismissals": 5,
+        "team": null,
+        "catches": 3,
+        "directRunOuts": 1
       },
       {
         "rank": 4,
-        "player": "Pasindu Chandrasekara",
+        "player": "Sameera Perera",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 4,
         "team": null,
         "catches": 4,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 4
+        "directRunOuts": 0
       },
       {
         "rank": 5,
-        "player": "Sameera Perera",
-        "team": null,
-        "catches": 3,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
+        "player": "Pasindu Chandrasekara",
         "stumpings": 0,
-        "totalDismissals": 3
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 4,
+        "team": null,
+        "catches": 4,
+        "directRunOuts": 0
       },
       {
         "rank": 6,
         "player": "Nuwan Sanjeewa",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 1,
+        "totalDismissals": 3,
         "team": null,
         "catches": 2,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 1,
-        "stumpings": 0,
-        "totalDismissals": 3
+        "directRunOuts": 0
       },
       {
         "rank": 7,
         "player": "Kasun Sampath",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 2,
         "team": null,
         "catches": 2,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 2
+        "directRunOuts": 0
       },
       {
         "rank": 8,
         "player": "Gagith Abeysekara",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 2,
         "team": null,
         "catches": 2,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 2
+        "directRunOuts": 0
       },
       {
         "rank": 9,
         "player": "Malinda Mendis",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 1,
         "team": null,
         "catches": 0,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 1,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 1
+        "directRunOuts": 1
       },
       {
         "rank": 10,
         "player": "Hasitha De Silva",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 1,
         "team": null,
         "catches": 1,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 1
+        "directRunOuts": 0
       },
       {
         "rank": 11,
         "player": "Chinthaka Rajarathna",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 1,
         "team": null,
         "catches": 1,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 1
+        "directRunOuts": 0
       },
       {
         "rank": 12,
         "player": "Thameera Muthukumarana",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 1,
         "team": null,
         "catches": 1,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 1
+        "directRunOuts": 0
       },
       {
         "rank": 13,
         "player": "Lasitha Lokuge",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 0,
         "team": null,
         "catches": 0,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 0
+        "directRunOuts": 0
       },
       {
         "rank": 14,
         "player": "Sameera Madusanka",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 0,
         "team": null,
         "catches": 0,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 0
+        "directRunOuts": 0
       },
       {
         "rank": 15,
         "player": "Sampath Basnagoda",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 0,
         "team": null,
         "catches": 0,
-        "wicketKeeperCatches": 0,
-        "directRunOuts": 0,
-        "indirectRunOuts": 0,
-        "stumpings": 0,
-        "totalDismissals": 0
+        "directRunOuts": 0
       }
     ]
   }
