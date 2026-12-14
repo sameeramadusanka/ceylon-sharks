@@ -1,27 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Fireworks over the admin panel to celebrate reaching the qualifiers: about 3 seconds, every time the panel opens,
+ * Fireworks over the admin panel to celebrate reaching the qualifiers: about 5 seconds, every time the panel opens,
  * until the end of the qualifier match day. A click-through canvas plus a "QUALIFIED" card, and a Replay button.
  * Admin panel only - the public site doesn't use it.
  */
 
 /** Plays until the end of Qualifier 1 day (vs Indian Bullets, 19 Dec 2026), Singapore time. */
 const SHOW_UNTIL = new Date('2026-12-19T23:59:59+08:00');
-const CARD_LABEL = 'Qualifier 1 · vs Indian Bullets · 19 Dec';
+/** The season's name, as the admin season picker shows it. */
+const CARD_LABEL = '2026 September Supreme Division';
 const CARD_TITLE = 'Qualified';
-/** The whole show, in seconds: rockets launch in the first ~1.3 s and every burst has faded by the end. */
-const DURATION = 3;
+/** The whole show, in seconds: rockets launch in the first ~3.6 s and every burst has faded by the end. */
+const DURATION = 5;
 /** When each rocket goes up (seconds) and where across the screen (0-1). */
 const LAUNCHES: [number, number][] = [
   [0, 0.25],
-  [0.15, 0.72],
-  [0.3, 0.5],
-  [0.5, 0.15],
-  [0.65, 0.85],
-  [0.85, 0.38],
-  [1.05, 0.62],
-  [1.25, 0.3],
+  [0.2, 0.72],
+  [0.45, 0.5],
+  [0.75, 0.15],
+  [1.0, 0.85],
+  [1.3, 0.38],
+  [1.6, 0.62],
+  [1.9, 0.3],
+  [2.2, 0.8],
+  [2.5, 0.2],
+  [2.8, 0.55],
+  [3.05, 0.7],
+  [3.3, 0.4],
+  [3.55, 0.6],
 ];
 /** Club orange, white, amber and teal, as on the rest of the panel. */
 const COLORS = ['#ff5310', '#f8f9f7', '#ffb347', '#2bb3c0', '#ff8a5c'];
