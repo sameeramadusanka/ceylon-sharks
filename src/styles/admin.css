@@ -1989,9 +1989,9 @@
   }
 }
 
-/* The qualifier fireworks' announcement card: pops in, holds, fades out, all within the 3 seconds. */
+/* The qualifier fireworks' announcement card: pops in, holds, fades out, all within the 5 seconds. */
 .ad-fireworks-card {
-  animation: ad-fireworks-card 3s ease-out both;
+  animation: ad-fireworks-card 5s ease-out both;
   background: rgba(17, 19, 20, 0.94);
   border: 2px solid var(--ad-amber);
   border-radius: 6px;
@@ -2027,16 +2027,16 @@
 
 @keyframes ad-fireworks-card {
   0%,
-  6% {
+  4% {
     opacity: 0;
     transform: translateX(-50%) scale(0.85);
   }
-  16% {
+  10% {
     opacity: 1;
     transform: translateX(-50%) scale(1.04);
   }
-  22%,
-  82% {
+  14%,
+  88% {
     opacity: 1;
     transform: translateX(-50%) scale(1);
   }

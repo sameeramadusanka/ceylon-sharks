@@ -782,7 +782,7 @@ export default function AdminPanel({ potwData, photosData, matchSeasons, playerS
       <footer className="ad-footer">© {new Date().getFullYear()} CEYLON SHARKS</footer>
       {/* Christmas snow: switched off for now (SNOW_ENABLED in Snowfall.tsx); when on, only between 1 December and 6 January. */}
       <Snowfall />
-      {/* Qualifier celebration: 3 s of fireworks each time the panel opens, until the end of qualifier day. */}
+      {/* Qualifier celebration: 5 s of fireworks each time the panel opens, until the end of qualifier day. */}
       <QualifierFireworks />
     </div>
   );
