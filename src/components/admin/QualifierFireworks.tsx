@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from 'react';
 
 /** Plays until the end of Qualifier 1 day (vs Indian Bullets, 19 Dec 2026), Singapore time. */
 const SHOW_UNTIL = new Date('2026-12-19T23:59:59+08:00');
-const CARD_LABEL = 'Qualifier 1 · vs Indian Bullets · 19 Dec';
+/** The season's name, as the admin season picker shows it. */
+const CARD_LABEL = '2026 September Supreme Division';
 const CARD_TITLE = 'Qualified';
 /** The whole show, in seconds: rockets launch in the first ~3.6 s and every burst has faded by the end. */
 const DURATION = 5;
