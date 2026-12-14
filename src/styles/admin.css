@@ -1943,8 +1943,9 @@
   }
 }
 
-/* Seasonal snowfall (Snowfall.tsx): a canvas over everything that never takes clicks, and its toggle. */
-.ad-snow {
+/* Seasonal effects (Snowfall.tsx, QualifierFireworks.tsx): canvases over everything that never take clicks. */
+.ad-snow,
+.ad-fireworks {
   height: 100vh;
   inset: 0;
   pointer-events: none;
@@ -1953,7 +1954,8 @@
   z-index: 30;
 }
 
-.ad-snow-toggle {
+/* The one floating button in the bottom-right corner: the snow toggle or the fireworks replay. */
+.ad-corner-button {
   background: #1a1c1d;
   border: 1px solid var(--ad-line);
   border-radius: 999px;
@@ -1971,18 +1973,86 @@
   z-index: 31;
 }
 
-.ad-snow-toggle:hover,
-.ad-snow-toggle:focus-visible {
+.ad-corner-button:hover,
+.ad-corner-button:focus-visible {
   border-color: var(--ad-amber);
 }
 
-.ad-snow-toggle[aria-pressed='false'] {
+.ad-corner-button[aria-pressed='false'] {
   color: var(--ad-muted);
 }
 
 /* On phones, sit above the bottom tab bar rather than on top of it. */
 @media (max-width: 800px) {
-  .ad-page--bottom-nav .ad-snow-toggle {
+  .ad-page--bottom-nav .ad-corner-button {
     bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+/* The qualifier fireworks' announcement card: pops in, holds, fades out, all within the 3 seconds. */
+.ad-fireworks-card {
+  animation: ad-fireworks-card 3s ease-out both;
+  background: rgba(17, 19, 20, 0.94);
+  border: 2px solid var(--ad-amber);
+  border-radius: 6px;
+  left: 50%;
+  padding: 18px 24px 20px;
+  pointer-events: none;
+  position: fixed;
+  text-align: center;
+  top: 96px;
+  width: min(520px, calc(100vw - 32px));
+  z-index: 31;
+}
+
+.ad-fireworks-card__label {
+  color: var(--ad-amber);
+  display: block;
+  font-family: var(--ad-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ad-fireworks-card__title {
+  color: var(--ad-paper);
+  display: block;
+  font-family: var(--ad-serif);
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-top: 6px;
+  text-transform: uppercase;
+}
+
+@keyframes ad-fireworks-card {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.85);
+  }
+  16% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.04);
+  }
+  22%,
+  82% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.98);
+  }
+}
+
+@media (max-width: 480px) {
+  .ad-fireworks-card {
+    padding: 14px 12px 16px;
+  }
+
+  .ad-fireworks-card__label {
+    font-size: 10px;
+    letter-spacing: 0.04em;
   }
 }

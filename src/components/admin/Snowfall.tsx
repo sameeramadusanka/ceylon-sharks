@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
  * Admin panel only - the public site doesn't use it.
  */
 
+/** Off for now (the qualifier fireworks use the same corner). Set to true to bring the snow back; the dates below still apply. */
+const SNOW_ENABLED = false;
 /** Snow shows from SNOW_START to SNOW_END inclusive, every year ([month 1-12, day]). The range may wrap past New Year. */
 const SNOW_START: [number, number] = [12, 1];
 const SNOW_END: [number, number] = [1, 6];
@@ -51,7 +53,7 @@ export default function Snowfall() {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    if (!inSnowSeason(new Date())) return;
+    if (!SNOW_ENABLED || !inSnowSeason(new Date())) return;
     setInSeason(true);
     let stored: string | null = null;
     try {
@@ -134,7 +136,7 @@ export default function Snowfall() {
   return (
     <>
       {enabled && <canvas ref={canvasRef} className="ad-snow" aria-hidden="true" />}
-      <button type="button" className="ad-snow-toggle" aria-pressed={enabled} onClick={toggle}>
+      <button type="button" className="ad-corner-button" aria-pressed={enabled} onClick={toggle}>
         <span aria-hidden="true">❄</span> Snow: {enabled ? 'On' : 'Off'}
       </button>
     </>

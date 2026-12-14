@@ -23,6 +23,7 @@ import PlayerStatsManager from './PlayerStatsManager';
 import UploadsManager from './UploadsManager';
 import SitePhotosManager from './SitePhotosManager';
 import Snowfall from './Snowfall';
+import QualifierFireworks from './QualifierFireworks';
 
 type Phase = 'email' | 'requesting' | 'code' | 'verifying' | 'loading-matches' | 'matches' | 'potw' | 'photos' | 'schedule' | 'uploads' | 'access' | 'analytics' | 'player-stats' | 'loading-detail' | 'detail' | 'error' | 'signed-out';
 
@@ -779,8 +780,10 @@ export default function AdminPanel({ potwData, photosData, matchSeasons, playerS
       </div>
       {/* Same wording as the main site's footer; the year follows the calendar. */}
       <footer className="ad-footer">© {new Date().getFullYear()} CEYLON SHARKS</footer>
-      {/* Christmas snow: shows itself only between 1 December and 6 January. */}
+      {/* Christmas snow: switched off for now (SNOW_ENABLED in Snowfall.tsx); when on, only between 1 December and 6 January. */}
       <Snowfall />
+      {/* Qualifier celebration: 3 s of fireworks each time the panel opens, until the end of qualifier day. */}
+      <QualifierFireworks />
     </div>
   );
 }
