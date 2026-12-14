@@ -1942,3 +1942,47 @@
     grid-template-columns: 64px 1fr 40px;
   }
 }
+
+/* Seasonal snowfall (Snowfall.tsx): a canvas over everything that never takes clicks, and its toggle. */
+.ad-snow {
+  height: 100vh;
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  width: 100vw;
+  z-index: 30;
+}
+
+.ad-snow-toggle {
+  background: #1a1c1d;
+  border: 1px solid var(--ad-line);
+  border-radius: 999px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  color: var(--ad-paper);
+  cursor: pointer;
+  font-family: var(--ad-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 8px 14px;
+  position: fixed;
+  right: 18px;
+  text-transform: uppercase;
+  z-index: 31;
+}
+
+.ad-snow-toggle:hover,
+.ad-snow-toggle:focus-visible {
+  border-color: var(--ad-amber);
+}
+
+.ad-snow-toggle[aria-pressed='false'] {
+  color: var(--ad-muted);
+}
+
+/* On phones, sit above the bottom tab bar rather than on top of it. */
+@media (max-width: 800px) {
+  .ad-page--bottom-nav .ad-snow-toggle {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
