@@ -396,18 +396,18 @@
 
 /* Saved squad marker, always on its own line under the player's name. */
 .ad-selected-stamp {
-  border: 1.5px solid var(--ad-amber);
+  border: 1px solid var(--ad-amber);
   border-radius: 3px;
   color: var(--ad-amber);
   display: block;
   font-family: var(--ad-mono);
-  font-size: 9px;
+  font-size: 7px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  margin: 6px 0 2px 2px;
+  letter-spacing: 0.12em;
+  margin: 4px 0 1px 1px;
   outline: 1px solid rgba(255, 83, 16, 0.45);
-  outline-offset: 2px;
-  padding: 2px 6px;
+  outline-offset: 1.5px;
+  padding: 1px 4px;
   text-transform: uppercase;
   transform: rotate(-6deg);
   width: fit-content;
