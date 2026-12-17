@@ -202,6 +202,14 @@ const seasonLabel = (season: string) =>
         .map((part) => (/^\d+$/.test(part) ? part : part.charAt(0) + part.slice(1).toLowerCase()))
         .join(' ');
 
+// Knockout stages get the same badge as the Schedule tab; league matches get none.
+// Invitations sent before QF1/QF2 were renamed still carry the old names.
+const RENAMED_STAGES: Record<string, string> = { QF1: 'Qualifier 1', QF2: 'Qualifier 2' };
+const stageLabel = (competition: string | undefined): string => {
+  const name = competition?.trim() ?? '';
+  return name === '' || name === 'League' ? '' : (RENAMED_STAGES[name] ?? name);
+};
+
 export default function AdminPanel({ potwData, photosData, matchSeasons, playerStats }: AdminPanelProps) {
   const [phase, setPhase] = useState<Phase>('email');
   const [session, setSession] = useState<Session | null>(null);
@@ -411,7 +419,10 @@ export default function AdminPanel({ potwData, photosData, matchSeasons, playerS
     <li key={match.matchId}>
       <button type="button" className="ad-match-row" onClick={() => openMatch(match.matchId)}>
         <div className="ad-match-row__main">
-          <span className="ad-match-row__opponent">vs {match.opponent}</span>
+          <span className="ad-match-row__opponent">
+            vs {match.opponent}
+            {stageLabel(match.competition) && <span className="ad-schedule-format">{stageLabel(match.competition)}</span>}
+          </span>
           <span className="ad-match-row__meta">
             {match.matchDate}
             {match.ground ? ` · ${match.ground}` : ''}
