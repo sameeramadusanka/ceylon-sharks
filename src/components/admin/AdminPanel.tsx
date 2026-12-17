@@ -749,7 +749,11 @@ export default function AdminPanel({ potwData, photosData, matchSeasons, playerS
                         />
                       </td>
                     )}
-                    <td>{player.playerName}</td>
+                    <td>
+                      {player.playerName}
+                      {/* The saved squad (not unsaved ticks), so it matches who was notified; every admin sees it. */}
+                      {player.selected && <span className="ad-selected-stamp">Selected</span>}
+                    </td>
                     <td>
                       <span className={`ad-chip ad-chip--${player.availability.toLowerCase()}`}>{STATUS_LABELS[player.availability]}</span>
                     </td>
