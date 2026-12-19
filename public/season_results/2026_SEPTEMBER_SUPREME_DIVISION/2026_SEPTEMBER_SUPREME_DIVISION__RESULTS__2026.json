@@ -103,6 +103,15 @@
         "teamTwo": "Ceylon Sharks",
         "result": "Ceylon Sharks won by 4 Wickets",
         "scoreSummary": "Royal Strikers: 100/7(15)Ceylon Sharks: 101/6(13.2)"
+      },
+      {
+        "id": 12,
+        "format": "Qualifier 1",
+        "date": "2026-12-19",
+        "teamOne": "Ceylon Sharks",
+        "teamTwo": "Indian Bullets",
+        "result": "Indian Bullets won by 34 Runs",
+        "scoreSummary": "Ceylon Sharks: 105/10(14.4)Indian Bullets: 139/5(15)"
       }
     ]
   }

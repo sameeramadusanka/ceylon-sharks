@@ -8,15 +8,37 @@
         "rank": 1,
         "player": "Hasanka Chandrasena",
         "stumpings": 1,
-        "wicketKeeperCatches": 15,
+        "wicketKeeperCatches": 16,
         "indirectRunOuts": 0,
-        "totalDismissals": 17,
+        "totalDismissals": 19,
         "team": null,
-        "catches": 1,
+        "catches": 2,
         "directRunOuts": 0
       },
       {
         "rank": 2,
+        "player": "Chamara Jayalath",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 1,
+        "totalDismissals": 6,
+        "team": null,
+        "catches": 4,
+        "directRunOuts": 1
+      },
+      {
+        "rank": 3,
+        "player": "Sameera Perera",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 6,
+        "team": null,
+        "catches": 6,
+        "directRunOuts": 0
+      },
+      {
+        "rank": 4,
         "player": "Tharindu Hettiarachchi",
         "stumpings": 0,
         "wicketKeeperCatches": 0,
@@ -25,28 +47,6 @@
         "team": null,
         "catches": 4,
         "directRunOuts": 1
-      },
-      {
-        "rank": 3,
-        "player": "Chamara Jayalath",
-        "stumpings": 0,
-        "wicketKeeperCatches": 0,
-        "indirectRunOuts": 1,
-        "totalDismissals": 5,
-        "team": null,
-        "catches": 3,
-        "directRunOuts": 1
-      },
-      {
-        "rank": 4,
-        "player": "Sameera Perera",
-        "stumpings": 0,
-        "wicketKeeperCatches": 0,
-        "indirectRunOuts": 0,
-        "totalDismissals": 4,
-        "team": null,
-        "catches": 4,
-        "directRunOuts": 0
       },
       {
         "rank": 5,
@@ -149,7 +149,7 @@
       },
       {
         "rank": 14,
-        "player": "Sameera Madusanka",
+        "player": "Padmaka Bandara",
         "stumpings": 0,
         "wicketKeeperCatches": 0,
         "indirectRunOuts": 0,
@@ -160,6 +160,17 @@
       },
       {
         "rank": 15,
+        "player": "Sameera Madusanka",
+        "stumpings": 0,
+        "wicketKeeperCatches": 0,
+        "indirectRunOuts": 0,
+        "totalDismissals": 0,
+        "team": null,
+        "catches": 0,
+        "directRunOuts": 0
+      },
+      {
+        "rank": 16,
         "player": "Sampath Basnagoda",
         "stumpings": 0,
         "wicketKeeperCatches": 0,

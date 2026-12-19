@@ -1,0 +1,607 @@
+{
+  "match": {
+    "competition": "2026 SEPTEMBER SUPREME DIVISION",
+    "date": "2026-12-19",
+    "teams": {
+      "home": {
+        "name": "Indian Bullets",
+        "shortName": "Indian Bullets"
+      },
+      "away": {
+        "name": "Ceylon Sharks",
+        "shortName": "Ceylon Sharks"
+      }
+    },
+    "result": {
+      "winner": "Indian Bullets",
+      "resultType": "WON",
+      "margin": {
+        "type": "RUNS",
+        "value": 34
+      },
+      "summary": "Indian Bullets won by 34 runs"
+    },
+    "id": "2026 SEPTEMBER SUPREME DIVISION",
+    "matchTitle": "Indian Bullets Vs Ceylon Sharks"
+  },
+  "innings": [
+    {
+      "team": "Indian Bullets",
+      "score": {
+        "runs": 139,
+        "wickets": 5,
+        "overs": "15",
+        "display": "139/5",
+        "runRate": 9.27
+      },
+      "batting": [
+        {
+          "player": "Rohit Mathur",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Sameera Perera",
+            "bowler": "Gagith Abeysekara"
+          },
+          "runs": 29,
+          "balls": 25,
+          "sixes": 3,
+          "fours": 1,
+          "strikeRate": 116
+        },
+        {
+          "player": "Lohit Muthanna",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Hasanka Chandrasena",
+            "bowler": "Chamara Jayalath"
+          },
+          "runs": 33,
+          "balls": 32,
+          "sixes": 4,
+          "fours": 1,
+          "strikeRate": 103.13
+        },
+        {
+          "player": "Settu Samikkannu",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Hasanka Chandrasena",
+            "bowler": "Padmaka Bandara"
+          },
+          "runs": 13,
+          "balls": 7,
+          "sixes": 2,
+          "fours": 0,
+          "strikeRate": 185.71
+        },
+        {
+          "player": "Vipul Sharma",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 44,
+          "balls": 16,
+          "sixes": 4,
+          "fours": 3,
+          "strikeRate": 275
+        },
+        {
+          "player": "Nagesh Kurra",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Chamara Jayalath",
+            "bowler": "Padmaka Bandara"
+          },
+          "runs": 10,
+          "balls": 9,
+          "sixes": 1,
+          "fours": 0,
+          "strikeRate": 111.11
+        },
+        {
+          "player": "Rajalingam Rajarenthinam",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Sameera Perera",
+            "bowler": "Padmaka Bandara"
+          },
+          "runs": 2,
+          "balls": 2,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 100
+        },
+        {
+          "player": "Rajneesh Kaushal",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 1,
+          "balls": 1,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 100
+        },
+        {
+          "player": "Mooventhan Sundaresan",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Sairam Manchala",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Vamsi Gamidi",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Bharath Mikkilineni",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 0,
+          "balls": 0,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        }
+      ],
+      "bowling": [
+        {
+          "player": "Sampath Basnagoda",
+          "overs": "3",
+          "runs": 28,
+          "wickets": 0,
+          "economy": 9.33,
+          "wides": 3,
+          "maidens": 0,
+          "noBalls": 1,
+          "hattricks": 0,
+          "dotBalls": 11
+        },
+        {
+          "player": "Gagith Abeysekara",
+          "overs": "3",
+          "runs": 19,
+          "wickets": 1,
+          "economy": 6.33,
+          "wides": 1,
+          "maidens": 0,
+          "noBalls": 1,
+          "hattricks": 0,
+          "dotBalls": 12
+        },
+        {
+          "player": "Padmaka Bandara",
+          "overs": "3",
+          "runs": 43,
+          "wickets": 3,
+          "economy": 14.33,
+          "wides": 0,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 7
+        },
+        {
+          "player": "Chamara Jayalath",
+          "overs": "3",
+          "runs": 20,
+          "wickets": 1,
+          "economy": 6.67,
+          "wides": 0,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 11
+        },
+        {
+          "player": "Tharindu Hettiarachchi",
+          "overs": "3",
+          "runs": 28,
+          "wickets": 0,
+          "economy": 9.33,
+          "wides": 0,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 7
+        }
+      ],
+      "extras": {
+        "noBalls": 2,
+        "penalty": 0,
+        "legByes": 1,
+        "total": 7,
+        "byes": 0,
+        "wides": 4
+      },
+      "opponent": "Ceylon Sharks",
+      "inningsNumber": 1,
+      "fallOfWickets": [
+        {
+          "wicketNumber": 1,
+          "player": "Rohit Mathur",
+          "score": 65,
+          "over": "8.4"
+        },
+        {
+          "wicketNumber": 2,
+          "player": "Lohit Muthanna",
+          "score": 65,
+          "over": "9.4"
+        },
+        {
+          "wicketNumber": 3,
+          "player": "Settu Samikkannu",
+          "score": 93,
+          "over": "11.3"
+        },
+        {
+          "wicketNumber": 4,
+          "player": "Nagesh Kurra",
+          "score": 130,
+          "over": "14.2"
+        },
+        {
+          "wicketNumber": 5,
+          "player": "Rajalingam Rajarenthinam",
+          "score": 132,
+          "over": "14.4"
+        }
+      ]
+    },
+    {
+      "team": "Ceylon Sharks",
+      "score": {
+        "runs": 105,
+        "wickets": 10,
+        "overs": "14.4",
+        "display": "105/10",
+        "runRate": 7.16
+      },
+      "batting": [
+        {
+          "player": "Hasanka Chandrasena",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Vamsi Gamidi",
+            "bowler": "Vipul Sharma"
+          },
+          "runs": 23,
+          "balls": 23,
+          "sixes": 2,
+          "fours": 0,
+          "strikeRate": 100
+        },
+        {
+          "player": "Hasitha De Silva",
+          "dismissal": {
+            "type": "BOWLED",
+            "fielder": null,
+            "bowler": "Rajalingam Rajarenthinam"
+          },
+          "runs": 17,
+          "balls": 21,
+          "sixes": 1,
+          "fours": 1,
+          "strikeRate": 80.95
+        },
+        {
+          "player": "Tharindu Hettiarachchi",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Vamsi Gamidi",
+            "bowler": "Rajalingam Rajarenthinam"
+          },
+          "runs": 0,
+          "balls": 1,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Padmaka Bandara",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Mooventhan Sundaresan",
+            "bowler": "Vipul Sharma"
+          },
+          "runs": 5,
+          "balls": 3,
+          "sixes": 0,
+          "fours": 1,
+          "strikeRate": 166.67
+        },
+        {
+          "player": "Kasun Sampath",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Vipul Sharma",
+            "bowler": "Rajalingam Rajarenthinam"
+          },
+          "runs": 0,
+          "balls": 2,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Gagith Abeysekara",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Nagesh Kurra",
+            "bowler": "Vipul Sharma"
+          },
+          "runs": 0,
+          "balls": 1,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 0
+        },
+        {
+          "player": "Sameera Perera",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Vipul Sharma",
+            "bowler": "Sairam Manchala"
+          },
+          "runs": 5,
+          "balls": 12,
+          "sixes": 0,
+          "fours": 0,
+          "strikeRate": 41.67
+        },
+        {
+          "player": "Chinthaka Rajarathna",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Vipul Sharma",
+            "bowler": "Bharath Mikkilineni"
+          },
+          "runs": 8,
+          "balls": 10,
+          "sixes": 1,
+          "fours": 0,
+          "strikeRate": 80
+        },
+        {
+          "player": "Chamara Jayalath",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Lohit Muthanna",
+            "bowler": "Bharath Mikkilineni"
+          },
+          "runs": 17,
+          "balls": 8,
+          "sixes": 2,
+          "fours": 1,
+          "strikeRate": 212.5
+        },
+        {
+          "player": "Lasitha Lokuge",
+          "dismissal": {
+            "type": "CAUGHT",
+            "fielder": "Bharath Mikkilineni",
+            "bowler": "Vamsi Gamidi"
+          },
+          "runs": 9,
+          "balls": 7,
+          "sixes": 0,
+          "fours": 1,
+          "strikeRate": 128.57
+        },
+        {
+          "player": "Sampath Basnagoda",
+          "dismissal": {
+            "type": "NOT_OUT",
+            "fielder": null,
+            "bowler": null
+          },
+          "runs": 7,
+          "balls": 3,
+          "sixes": 1,
+          "fours": 0,
+          "strikeRate": 233.33
+        }
+      ],
+      "bowling": [
+        {
+          "player": "Mooventhan Sundaresan",
+          "overs": "3",
+          "runs": 21,
+          "wickets": 0,
+          "economy": 7,
+          "wides": 3,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 11
+        },
+        {
+          "player": "Bharath Mikkilineni",
+          "overs": "3",
+          "runs": 33,
+          "wickets": 2,
+          "economy": 11,
+          "wides": 3,
+          "maidens": 0,
+          "noBalls": 1,
+          "hattricks": 0,
+          "dotBalls": 8
+        },
+        {
+          "player": "Nagesh Kurra",
+          "overs": "2",
+          "runs": 13,
+          "wickets": 0,
+          "economy": 6.5,
+          "wides": 0,
+          "maidens": 0,
+          "noBalls": 2,
+          "hattricks": 0,
+          "dotBalls": 8
+        },
+        {
+          "player": "Sairam Manchala",
+          "overs": "2",
+          "runs": 20,
+          "wickets": 1,
+          "economy": 10,
+          "wides": 1,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 5
+        },
+        {
+          "player": "Vipul Sharma",
+          "overs": "2",
+          "runs": 5,
+          "wickets": 3,
+          "economy": 2.5,
+          "wides": 2,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 9
+        },
+        {
+          "player": "Rajalingam Rajarenthinam",
+          "overs": "2",
+          "runs": 8,
+          "wickets": 3,
+          "economy": 4,
+          "wides": 1,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 8
+        },
+        {
+          "player": "Vamsi Gamidi",
+          "overs": "0.4",
+          "runs": 5,
+          "wickets": 1,
+          "economy": 7.5,
+          "wides": 1,
+          "maidens": 0,
+          "noBalls": 0,
+          "hattricks": 0,
+          "dotBalls": 1
+        }
+      ],
+      "extras": {
+        "noBalls": 3,
+        "penalty": 0,
+        "legByes": 0,
+        "total": 14,
+        "byes": 0,
+        "wides": 11
+      },
+      "opponent": "Indian Bullets",
+      "inningsNumber": 2,
+      "fallOfWickets": [
+        {
+          "wicketNumber": 1,
+          "player": "Hasanka Chandrasena",
+          "score": 48,
+          "over": "6.6"
+        },
+        {
+          "wicketNumber": 2,
+          "player": "Hasitha De Silva",
+          "score": 48,
+          "over": "7.1"
+        },
+        {
+          "wicketNumber": 3,
+          "player": "Tharindu Hettiarachchi",
+          "score": 53,
+          "over": "7.4"
+        },
+        {
+          "wicketNumber": 4,
+          "player": "Kasun Sampath",
+          "score": 54,
+          "over": "7.6"
+        },
+        {
+          "wicketNumber": 5,
+          "player": "Padmaka Bandara",
+          "score": 54,
+          "over": "8.1"
+        },
+        {
+          "wicketNumber": 6,
+          "player": "Gagith Abeysekara",
+          "score": 56,
+          "over": "8.6"
+        },
+        {
+          "wicketNumber": 7,
+          "player": "Chinthaka Rajarathna",
+          "score": 68,
+          "over": "11.1"
+        },
+        {
+          "wicketNumber": 8,
+          "player": "Sameera Perera",
+          "score": 78,
+          "over": "12.2"
+        },
+        {
+          "wicketNumber": 9,
+          "player": "Chamara Jayalath",
+          "score": 94,
+          "over": "13.4"
+        },
+        {
+          "wicketNumber": 10,
+          "player": "Lasitha Lokuge",
+          "score": 105,
+          "over": "14.4"
+        }
+      ]
+    }
+  ],
+  "matchSummary": {
+    "secondInnings": "Ceylon Sharks 105/10 (14.4 overs)",
+    "winner": "Indian Bullets",
+    "margin": "34 runs",
+    "firstInnings": "Indian Bullets 139/5 (15 overs)"
+  }
+}
