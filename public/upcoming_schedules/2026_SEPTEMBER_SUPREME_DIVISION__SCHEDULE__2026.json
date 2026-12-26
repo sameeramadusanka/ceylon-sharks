@@ -232,6 +232,25 @@
       "scorer2": "",
       "status": "Scheduled",
       "result": null
+    },
+    {
+      "series": "2026_SEPTEMBER_SUPREME_DIVISION",
+      "division": "2026_SEPTEMBER_SUPREME_DIVISION",
+      "matchType": "Qualifier 2",
+      "date": "2027-01-02",
+      "time": "8:00 AM",
+      "teamOne": "Ceylon Sharks",
+      "teamTwo": "Gillies",
+      "ground": "SCL1",
+      "umpireOne": "",
+      "umpireTwo": "",
+      "umpireThree": "",
+      "umpireFour": "",
+      "matchManager": "",
+      "scorer1": "",
+      "scorer2": "",
+      "status": "Scheduled",
+      "result": null
     }
   ]
 }
